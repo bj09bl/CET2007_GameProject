@@ -23,8 +23,8 @@ namespace CET2007_GameProject
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            Console.WriteLine($"{Name} uses Divine Strike on {target.Name}!");
-            target.TakeDamage(AttackPower + 5);
+            Console.WriteLine($"{Name} weapon glows with blinding light as they deliver a Smite to {target.Name}!");
+            target.TakeDamage(AttackPower + 10);
         }
     }
 }
