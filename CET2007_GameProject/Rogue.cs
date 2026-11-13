@@ -15,7 +15,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Rogue class with unique stats.
         /// </summary>
-        public Rogue(int id, string name) : base(id, name, health: 90, attackPower: 20, defencePower: 5)
+        public Rogue(int id, string name) : base(id, name, health: 100, attackPower: 18, defencePower: 8)
         {
         }
 

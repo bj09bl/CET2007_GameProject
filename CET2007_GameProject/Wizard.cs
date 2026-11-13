@@ -14,7 +14,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Wizard class with unique stats.
         /// </summary>
-        public Wizard(int id, string name) : base(id, name, health: 75, attackPower: 25, defencePower: 3)
+        public Wizard(int id, string name) : base(id, name, health: 85, attackPower: 24, defencePower: 4)
         {
         }
 
@@ -24,7 +24,7 @@ namespace CET2007_GameProject
         public override void UseSpecialAbility(Character target)
         {
             Console.WriteLine($"{Name} casts an arcane spell and launches a Fireball at {target.Name}!");
-            target.TakeDamage(AttackPower + 10); // Heavy magical damage
+            target.TakeDamage(AttackPower + 10);
         }
     }
 }

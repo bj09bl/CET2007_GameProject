@@ -14,7 +14,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Paladin class with unique stats.
         /// </summary>
-        public Paladin(int id, string name) : base(id, name, health: 120, attackPower: 15, defencePower: 10)
+        public Paladin(int id, string name) : base(id, name, health: 120, attackPower: 12, defencePower: 12)
         {
         }
 
@@ -23,7 +23,7 @@ namespace CET2007_GameProject
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            Console.WriteLine($"{Name} weapon glows with blinding light as they deliver a Smite to {target.Name}!");
+            Console.WriteLine($"{Name} weapon glows with blinding light as they deliver a Divine Smite to {target.Name}!");
             target.TakeDamage(AttackPower + 10);
         }
     }

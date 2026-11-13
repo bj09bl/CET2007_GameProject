@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BattleManager.cs" />
     <Compile Include="Character.cs" />
     <Compile Include="Paladin.cs" />
     <Compile Include="Program.cs" />
