@@ -18,13 +18,28 @@ namespace CET2007_GameProject
         {
         }
 
+        public override string NormalAttackName => "Sword Slash";
+
+        public override void PerformNormalAttack(Character target)
+        {
+            int normalDamage = AttackPower - target.DefencePower;
+            if (normalDamage < 1) normalDamage = 1;
+
+            target.TakeDamage(AttackPower);
+            Console.WriteLine($"{Name} swings their sword at {target.Name} for {normalDamage} damage!");
+        }
+
         /// <summary>
         /// Paladin special ability: attacks the target and deals additional damage.
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            Console.WriteLine($"{Name} weapon glows with blinding light as they deliver a Divine Smite to {target.Name}!");
+            int specialDamage = (AttackPower + 10) - target.DefencePower;
+            if (specialDamage < 1) specialDamage = 1;
+
             target.TakeDamage(AttackPower + 10);
+            Console.WriteLine($"{Name} delivers a Divine Smite to {target.Name} for {specialDamage} damage!");
         }
+        public override string SpecialAbilityName => "Divine Smite";
     }
 }

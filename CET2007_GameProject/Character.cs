@@ -40,6 +40,19 @@ namespace CET2007_GameProject
             if (Health < 0) Health = 0;
         }
 
+        /// <summary>Gets the name of the character's normal attack.</summary>
+        public virtual string NormalAttackName => "Normal Attack";
+
+        /// <summary>Executes a normal attack against a target character.</summary>
+        public virtual void PerformNormalAttack(Character target)
+        {
+            int normalDamage = AttackPower - target.DefencePower;
+            if (normalDamage < 1) normalDamage = 1;
+
+            target.TakeDamage(AttackPower);
+            Console.WriteLine($"{Name} attacks {target.Name} for {normalDamage} damage.");
+        }
+
         /// <summary>
         /// Executes a special ability against a target character.
         /// </summary>
@@ -47,6 +60,16 @@ namespace CET2007_GameProject
         {
             Console.WriteLine($"{Name} uses a special ability on {target.Name}!");
             target.TakeDamage(AttackPower);
+        }
+
+        /// <summary>Gets the name of the character's unique special ability.</summary>
+        public virtual string SpecialAbilityName => "Special Ability";
+
+        /// <summary>Calculates the raw damage dealt by the special ability against a target's defense.</summary>
+        public virtual int CalculateSpecialDamage(Character target)
+        {
+            int damage = AttackPower - target.DefencePower;
+            return damage < 1 ? 1 : damage;
         }
 
         /// <summary>

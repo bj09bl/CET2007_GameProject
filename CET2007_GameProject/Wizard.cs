@@ -18,13 +18,28 @@ namespace CET2007_GameProject
         {
         }
 
+        public override string NormalAttackName => "Magic Missile";
+
+        public override void PerformNormalAttack(Character target)
+        {
+            int normalDamage = AttackPower - target.DefencePower;
+            if (normalDamage < 1) normalDamage = 1;
+
+            target.TakeDamage(AttackPower);
+            Console.WriteLine($"{Name} casts a magic missile at {target.Name} for {normalDamage} damage!");
+        }
+
         /// <summary>
         /// Wizard special ability: casts a fireball spell at the target.
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            Console.WriteLine($"{Name} casts an arcane spell and launches a Fireball at {target.Name}!");
-            target.TakeDamage(AttackPower + 10);
+            int specialDamage = (AttackPower + 15) - target.DefencePower;
+            if (specialDamage < 1) specialDamage = 1;
+
+            target.TakeDamage(AttackPower + 15);
+            Console.WriteLine($"{Name} hurls a fireball at {target.Name} for {specialDamage} damage!");
         }
+        public override string SpecialAbilityName => "Fireball";
     }
 }

@@ -19,13 +19,28 @@ namespace CET2007_GameProject
         {
         }
 
+        public override string NormalAttackName => "Dagger Slash";
+
+        public override void PerformNormalAttack(Character target)
+        {
+            int normalDamage = AttackPower - target.DefencePower;
+            if (normalDamage < 1) normalDamage = 1;
+
+            target.TakeDamage(AttackPower);
+            Console.WriteLine($"{Name} slashes with a dagger at {target.Name} for {normalDamage} damage!");
+        }
+
         /// <summary>
         /// Rogue special ability: attacks the target and deals additional damage.
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            Console.WriteLine($"{Name} slips into the shadows and executes a Backstab on {target.Name}!");
-            target.TakeDamage(AttackPower + 10);
+            int specialDamage = (AttackPower + 12) - target.DefencePower; // Adjust bonus damage as needed
+            if (specialDamage < 1) specialDamage = 1;
+
+            target.TakeDamage(AttackPower + 12);
+            Console.WriteLine($"{Name} executes a Sneak Attack on {target.Name} for {specialDamage} damage!");
         }
+        public override string SpecialAbilityName => "Sneak attack";
     }
 }

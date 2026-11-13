@@ -31,9 +31,9 @@ namespace CET2007_GameProject
                 Console.WriteLine(enemy);
                 Console.WriteLine("----------------------------------");
                 Console.WriteLine("Choose your action:");
-                Console.WriteLine("1) Normal Attack");
+                Console.WriteLine($"1) Normal Attack ({player.NormalAttackName})"); // Dynamically shows normal attack name
                 Console.WriteLine("2) Defend (Reduce incoming damage)");
-                Console.WriteLine("3) Use Special Ability");
+                Console.WriteLine($"3) Special Ability ({player.SpecialAbilityName})"); // Dynamically shows ability name
                 Console.WriteLine("4) Quit Battle");
                 Console.Write("Choice: ");
 
@@ -45,8 +45,7 @@ namespace CET2007_GameProject
                 switch (input)
                 {
                     case "1":
-                        enemy.TakeDamage(player.AttackPower);
-                        Console.WriteLine($"{player.Name} attacks normally!");
+                        player.PerformNormalAttack(enemy);
                         break;
 
                     case "2":
