@@ -14,11 +14,8 @@ namespace CET2007_GameProject
         /// <summary>
         /// Starts and executes a turn-based battle loop until victory, defeat, or exit.
         /// </summary>
-        public void StartBattle(Character player)
+        public void StartBattle(Character player, Character enemy)
         {
-            // Create a simple computer-controlled enemy
-            Goblin enemy = new Goblin(99);
-
             Console.WriteLine($"\n=== BATTLE START ===");
             Console.WriteLine($"You ({player.Name}) vs. {enemy.Name}!");
 

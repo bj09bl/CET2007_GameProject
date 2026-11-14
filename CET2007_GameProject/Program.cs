@@ -11,11 +11,18 @@ namespace CET2007_GameProject
         static void Main(string[] args)
         {
             // Initialize our character roster using a List<Character>
-            List<Character> roster = new List<Character>
+            List<Character> heroRoster = new List<Character>
             {
                 new Paladin(1, "Paladin"),
                 new Rogue(2, "Rogue"),
                 new Wizard(3, "Wizard")
+            };
+
+            // Initialize our enemy roster using a List<Character>
+            List<Character> enemyRoster = new List<Character>
+            {
+                new Goblin(99, "Goblin Brute"),
+                new Skeleton(98, "Skeleton Warrior")
             };
 
             BattleManager battleManager = new BattleManager();
@@ -37,7 +44,7 @@ namespace CET2007_GameProject
                 {
                     case "1":
                         Console.WriteLine("=== CHARACTER ROSTER ===");
-                        foreach (var character in roster)
+                        foreach (var character in heroRoster)
                         {
                             Console.WriteLine($"- ID: {character.Id} | {character}");
                         }
@@ -46,23 +53,41 @@ namespace CET2007_GameProject
                         break;
 
                     case "2":
+                        // 1. Choose Hero
                         Console.WriteLine("Choose your hero:");
-                        for (int i = 0; i < roster.Count; i++)
+                        for (int i = 0; i < heroRoster.Count; i++)
                         {
-                            Console.WriteLine($"{i + 1}) {roster[i].Name} ({roster[i].GetType().Name})");
+                            Console.WriteLine($"{i + 1}) {heroRoster[i].Name} (HP: {heroRoster[i].Health}, ATK: {heroRoster[i].AttackPower}, DEF: {heroRoster[i].DefencePower})");
                         }
                         Console.Write("Enter hero number: ");
 
-                        if (int.TryParse(Console.ReadLine(), out int heroIndex) && heroIndex >= 1 && heroIndex <= roster.Count)
+                        if (int.TryParse(Console.ReadLine(), out int heroIndex) && heroIndex >= 1 && heroIndex <= heroRoster.Count)
                         {
-                            Character selectedHero = roster[heroIndex - 1];
+                            Character selectedHero = heroRoster[heroIndex - 1];
 
-                            // Start the battle
-                            battleManager.StartBattle(selectedHero);
+                            // 2. Choose Enemy
+                            Console.WriteLine("\nChoose your opponent:");
+                            for (int i = 0; i < enemyRoster.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}) {enemyRoster[i].Name} (HP: {enemyRoster[i].Health}, ATK: {enemyRoster[i].AttackPower}, DEF: {enemyRoster[i].DefencePower})");
+                            }
+                            Console.Write("Enter enemy number: ");
+
+                            if (int.TryParse(Console.ReadLine(), out int enemyIndex) && enemyIndex >= 1 && enemyIndex <= enemyRoster.Count)
+                            {
+                                Character selectedEnemy = enemyRoster[enemyIndex - 1];
+
+                                // Start the battle with both selections
+                                battleManager.StartBattle(selectedHero, selectedEnemy);
+                            }
+                            else
+                            {
+                                Console.WriteLine("Invalid enemy selection. Returning to menu.");
+                            }
                         }
                         else
                         {
-                            Console.WriteLine("Invalid selection. Returning to menu.");
+                            Console.WriteLine("Invalid hero selection. Returning to menu.");
                         }
 
                         Console.WriteLine("\nPress any key to return to menu...");
