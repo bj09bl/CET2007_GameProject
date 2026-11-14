@@ -17,7 +17,7 @@ namespace CET2007_GameProject
         public void StartBattle(Character player)
         {
             // Create a simple computer-controlled enemy
-            Character enemy = new Character(99, "Goblin Brute", 60, 14, 4);
+            Goblin enemy = new Goblin(99);
 
             Console.WriteLine($"\n=== BATTLE START ===");
             Console.WriteLine($"You ({player.Name}) vs. {enemy.Name}!");
@@ -79,13 +79,14 @@ namespace CET2007_GameProject
                 if (defending)
                 {
                     // If defending, reduce incoming enemy damage further
-                    incomingDamage -= 5;
-                    if (incomingDamage < 1) incomingDamage = 1;
                     Console.WriteLine($"{player.Name}'s defensive stance absorbs some of the blow!");
+                    enemy.PerformNormalAttack(player);
                 }
-
-                player.TakeDamage(incomingDamage);
-                Console.WriteLine($"{enemy.Name} attacks {player.Name} for {incomingDamage} damage.");
+                else
+                {
+                    // Standard polymorphic enemy attack
+                    enemy.PerformNormalAttack(player);
+                }
 
                 // Check if player is defeated
                 if (player.Health <= 0)
