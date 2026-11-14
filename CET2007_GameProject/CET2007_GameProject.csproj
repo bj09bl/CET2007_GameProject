@@ -45,6 +45,7 @@
   <ItemGroup>
     <Compile Include="BattleManager.cs" />
     <Compile Include="Character.cs" />
+    <Compile Include="Dragon.cs" />
     <Compile Include="Goblin.cs" />
     <Compile Include="Paladin.cs" />
     <Compile Include="Program.cs" />

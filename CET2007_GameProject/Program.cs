@@ -22,7 +22,8 @@ namespace CET2007_GameProject
             List<Character> enemyRoster = new List<Character>
             {
                 new Goblin(99, "Goblin Brute"),
-                new Skeleton(98, "Skeleton Warrior")
+                new Skeleton(98, "Skeleton Warrior"),
+                new Dragon(97, "Elder Dragon")
             };
 
             BattleManager battleManager = new BattleManager();
@@ -33,7 +34,8 @@ namespace CET2007_GameProject
                 Console.Clear();
                 Console.WriteLine("=== Menu ===");
                 Console.WriteLine("1) View Character Roster");
-                Console.WriteLine("2) Start Battle");
+                Console.WriteLine("2) View Enemy Roster");
+                Console.WriteLine("3) Start Battle");
                 Console.WriteLine("0) Exit");
                 Console.Write("Choose an option: ");
 
@@ -53,6 +55,16 @@ namespace CET2007_GameProject
                         break;
 
                     case "2":
+                        Console.WriteLine("=== ENEMY ROSTER ===");
+                        foreach (var character in enemyRoster)
+                        {
+                            Console.WriteLine($"- ID: {character.Id} | {character}");
+                        }
+                        Console.WriteLine("\nPress any key to return to menu...");
+                        Console.ReadKey();
+                        break;
+
+                    case "3":
                         // 1. Choose Hero
                         Console.WriteLine("Choose your hero:");
                         for (int i = 0; i < heroRoster.Count; i++)
