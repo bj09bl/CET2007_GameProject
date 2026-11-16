@@ -9,13 +9,25 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Wizard character with low health but powerful damage-dealing spells.
     /// </summary>
-    internal class Wizard : Character
+    internal class Wizard : Character, IHealable
     {
         /// <summary>
         /// Initializes a new instance of the Wizard class with unique stats.
         /// </summary>
         public Wizard(int id, string name) : base(id, name, health: 85, attackPower: 24, defencePower: 4)
         {
+        }
+
+        public void Heal(int amount)
+        {
+            int actualHeal = amount;
+            if (Health + actualHeal > MaxHealth)
+            {
+                actualHeal = MaxHealth - Health;
+            }
+
+            Health += actualHeal;
+            Console.WriteLine($"{Name} drinks a healing potion and restores {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
         public override string NormalAttackName => "Magic Missile";

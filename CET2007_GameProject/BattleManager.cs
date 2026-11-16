@@ -21,7 +21,8 @@ namespace CET2007_GameProject
 
             bool defending = false;
 
-            while (player.Health > 0 && enemy.Health > 0)
+            // Updated battle loop condition to use IsAlive instead of Health > 0
+            while (player.IsAlive && enemy.IsAlive)
             {
                 Console.WriteLine("\n----------------------------------");
                 Console.WriteLine(player);
@@ -31,7 +32,18 @@ namespace CET2007_GameProject
                 Console.WriteLine($"1) Normal Attack ({player.NormalAttackName})"); // Dynamically shows normal attack name
                 Console.WriteLine("2) Defend (Reduce incoming damage)");
                 Console.WriteLine($"3) Special Ability ({player.SpecialAbilityName})"); // Dynamically shows ability name
-                Console.WriteLine("4) Quit Battle");
+
+                // 2. Only displays if the hero implements IHealable
+                if (player is IHealable)
+                {
+                    Console.WriteLine("4) Heal (Restore 20 HP)");
+                    Console.WriteLine("5) Quit Battle");
+                }
+                else
+                {
+                    Console.WriteLine("4) Quit Battle");
+                }
+
                 Console.Write("Choice: ");
 
                 string input = Console.ReadLine();
@@ -54,16 +66,37 @@ namespace CET2007_GameProject
                         player.UseSpecialAbility(enemy);
                         break;
 
+                    // 3. HEAL & QUIT HANDLING: Checks if player is IHealable when "4" is pressed
                     case "4":
-                        Console.WriteLine("You fled from the battle!");
-                        return;
+                        if (player is IHealable healer)
+                        {
+                            healer.Heal(20);
+                        }
+                        else
+                        {
+                            Console.WriteLine("You fled from the battle!");
+                            return;
+                        }
+                        break;
+
+                    case "5":
+                        if (player is IHealable)
+                        {
+                            Console.WriteLine("You fled from the battle!");
+                            return;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid choice. You hesitated and lost your turn!");
+                        }
+                        break;
 
                     default:
                         Console.WriteLine("Invalid choice. You hesitated and lost your turn!");
                         break;
                 }
-                // Check if enemy is defeated
-                if (enemy.Health <= 0)
+                // Updated check if enemy is defeated uses IsAlive property instead of Health > 0
+                if (!enemy.IsAlive)
                 {
                     Console.WriteLine($"\nVictory! {enemy.Name} has been defeated!");
                     break;
@@ -71,7 +104,6 @@ namespace CET2007_GameProject
 
                 // Enemy's turn to attack
                 Console.WriteLine($"\n[Enemy Turn]");
-                int incomingDamage = enemy.AttackPower;
 
                 if (defending)
                 {
@@ -85,8 +117,8 @@ namespace CET2007_GameProject
                     enemy.PerformNormalAttack(player);
                 }
 
-                // Check if player is defeated
-                if (player.Health <= 0)
+                // Updated check if player is defeated uses IsAlive property instead of Health > 0
+                if (!player.IsAlive)
                 {
                     Console.WriteLine($"\nDefeat! {player.Name} has fallen in battle...");
                     break;

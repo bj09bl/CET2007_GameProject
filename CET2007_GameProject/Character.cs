@@ -14,8 +14,12 @@ namespace CET2007_GameProject
         public int Id { get; set; }
         public string Name { get; set; }
         public int Health { get; set; }
+        public int MaxHealth { get; set; }
         public int AttackPower { get; set; }
         public int DefencePower { get; set; }
+
+        // returns true as long as Health is above 0
+        public bool IsAlive => Health > 0;
 
         /// <summary>
         /// Initializes a new instance of the Character class with placeholder stats.
@@ -25,6 +29,7 @@ namespace CET2007_GameProject
             Id = id;
             Name = name;
             Health = health;
+            MaxHealth = health;
             AttackPower = attackPower;
             DefencePower = defencePower;
         }

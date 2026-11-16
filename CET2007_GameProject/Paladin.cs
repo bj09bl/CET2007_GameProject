@@ -9,13 +9,25 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Paladin character with high defense and health.
     /// </summary>
-    internal class Paladin : Character
+    internal class Paladin : Character, IHealable
     {
         /// <summary>
         /// Initializes a new instance of the Paladin class with unique stats.
         /// </summary>
         public Paladin(int id, string name) : base(id, name, health: 120, attackPower: 12, defencePower: 12)
         {
+        }
+
+        public void Heal(int amount)
+        {
+            int actualHeal = amount;
+            if (Health + actualHeal > MaxHealth)
+            {
+                actualHeal = MaxHealth - Health;
+            }
+
+            Health += actualHeal;
+            Console.WriteLine($"{Name} channels holy light and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
         public override string NormalAttackName => "Sword Slash";
