@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static CET2007_GameProject.GameException;
 
 namespace CET2007_GameProject
 {
@@ -65,16 +66,26 @@ namespace CET2007_GameProject
                         break;
 
                     case "3":
-                        // 1. Choose Hero
-                        Console.WriteLine("Choose your hero:");
-                        for (int i = 0; i < heroRoster.Count; i++)
+                        try
                         {
-                            Console.WriteLine($"{i + 1}) {heroRoster[i].Name} (HP: {heroRoster[i].Health}, ATK: {heroRoster[i].AttackPower}, DEF: {heroRoster[i].DefencePower})");
-                        }
-                        Console.Write("Enter hero number: ");
+                            // 1. Choose Hero
+                            Console.WriteLine("Choose your hero:");
+                            for (int i = 0; i < heroRoster.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}) {heroRoster[i].Name} (HP: {heroRoster[i].Health}, ATK: {heroRoster[i].AttackPower}, DEF: {heroRoster[i].DefencePower})");
+                            }
+                            Console.Write("Enter hero number: ");
 
-                        if (int.TryParse(Console.ReadLine(), out int heroIndex) && heroIndex >= 1 && heroIndex <= heroRoster.Count)
-                        {
+                            if (!int.TryParse(Console.ReadLine(), out int heroIndex))
+                            {
+                                throw new FormatException("Input must be a valid numeric value.");
+                            }
+
+                            if (heroIndex < 1 || heroIndex > heroRoster.Count)
+                            {
+                                throw new InvalidCharacterSelectionException("Hero selection index is out of range.", heroIndex);
+                            }
+
                             Character selectedHero = heroRoster[heroIndex - 1];
 
                             // 2. Choose Enemy
@@ -85,25 +96,39 @@ namespace CET2007_GameProject
                             }
                             Console.Write("Enter enemy number: ");
 
-                            if (int.TryParse(Console.ReadLine(), out int enemyIndex) && enemyIndex >= 1 && enemyIndex <= enemyRoster.Count)
+                            if (!int.TryParse(Console.ReadLine(), out int enemyIndex))
                             {
-                                Character selectedEnemy = enemyRoster[enemyIndex - 1];
+                                throw new FormatException("Input must be a valid numeric value.");
+                            }
 
-                                // Start the battle with both selections
-                                battleManager.StartBattle(selectedHero, selectedEnemy);
-                            }
-                            else
+                            if (enemyIndex < 1 || enemyIndex > enemyRoster.Count)
                             {
-                                Console.WriteLine("Invalid enemy selection. Returning to menu.");
+                                throw new InvalidCharacterSelectionException("Enemy selection index is out of range.", enemyIndex);
                             }
+
+                            Character selectedEnemy = enemyRoster[enemyIndex - 1];
+
+                            // Start the battle with both selections
+                            battleManager.StartBattle(selectedHero, selectedEnemy);
                         }
-                        else
+                        catch (InvalidCharacterSelectionException ex)
                         {
-                            Console.WriteLine("Invalid hero selection. Returning to menu.");
+                            Console.WriteLine($"\n[Selection Error]: {ex.Message} (Attempted Index: {ex.AttemptedIndex})");
                         }
-
-                        Console.WriteLine("\nPress any key to return to menu...");
-                        Console.ReadKey();
+                        catch (FormatException ex)
+                        {
+                            Console.WriteLine($"\n[Format Error]: {ex.Message}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"\n[Unexpected Error]: {ex.Message}");
+                        }
+                        finally
+                        {
+                            Console.WriteLine("\nReturning to main menu...");
+                            Console.WriteLine("Press any key to continue...");
+                            Console.ReadKey();
+                        }
                         break;
 
                     case "0":
