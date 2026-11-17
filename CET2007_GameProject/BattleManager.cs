@@ -19,8 +19,6 @@ namespace CET2007_GameProject
             Console.WriteLine($"\n=== BATTLE START ===");
             Console.WriteLine($"You ({player.Name}) vs. {enemy.Name}!");
 
-            bool defending = false;
-
             // Updated battle loop condition to use IsAlive instead of Health > 0
             while (player.IsAlive && enemy.IsAlive)
             {
@@ -30,26 +28,23 @@ namespace CET2007_GameProject
                 Console.WriteLine("----------------------------------");
                 Console.WriteLine("Choose your action:");
                 Console.WriteLine($"1) Normal Attack ({player.NormalAttackName})"); // Dynamically shows normal attack name
-                Console.WriteLine("2) Defend (Reduce incoming damage)");
-                Console.WriteLine($"3) Special Ability ({player.SpecialAbilityName})"); // Dynamically shows ability name
+                Console.WriteLine($"2) Special Ability ({player.SpecialAbilityName})"); // Dynamically shows ability name
 
-                // 2. Only displays if the hero implements IHealable
+                // Only displays if the hero implements IHealable
                 if (player is IHealable)
                 {
-                    Console.WriteLine("4) Heal (Restore 20 HP)");
-                    Console.WriteLine("5) Quit Battle");
+                    Console.WriteLine("3) Heal (Restore 20 HP)");
+                    Console.WriteLine("4) Quit Battle");
                 }
                 else
                 {
-                    Console.WriteLine("4) Quit Battle");
+                    Console.WriteLine("3) Quit Battle");
                 }
 
                 Console.Write("Choice: ");
 
                 string input = Console.ReadLine();
                 Console.WriteLine();
-
-                defending = false; // Reset defense state to default from previous turn
 
                 switch (input)
                 {
@@ -58,16 +53,11 @@ namespace CET2007_GameProject
                         break;
 
                     case "2":
-                        Console.WriteLine($"{player.Name} takes a defensive stance, bracing for impact.");
-                        defending = true;
-                        break;
-
-                    case "3":
                         player.UseSpecialAbility(enemy);
                         break;
 
-                    // 3. HEAL & QUIT HANDLING: Checks if player is IHealable when "4" is pressed
-                    case "4":
+                    // Checks if player is IHealable when "3" is pressed
+                    case "3":
                         if (player is IHealable healer)
                         {
                             healer.Heal(20);
@@ -79,7 +69,7 @@ namespace CET2007_GameProject
                         }
                         break;
 
-                    case "5":
+                    case "4":
                         if (player is IHealable)
                         {
                             Console.WriteLine("You fled from the battle!");
@@ -95,6 +85,7 @@ namespace CET2007_GameProject
                         Console.WriteLine("Invalid choice. You hesitated and lost your turn!");
                         break;
                 }
+
                 // Updated check if enemy is defeated uses IsAlive property instead of Health > 0
                 if (!enemy.IsAlive)
                 {
@@ -104,18 +95,8 @@ namespace CET2007_GameProject
 
                 // Enemy's turn to attack
                 Console.WriteLine($"\n[Enemy Turn]");
-
-                if (defending)
-                {
-                    // If defending, reduce incoming enemy damage further
-                    Console.WriteLine($"{player.Name}'s defensive stance absorbs some of the blow!");
-                    enemy.PerformNormalAttack(player);
-                }
-                else
-                {
-                    // Standard polymorphic enemy attack
-                    enemy.PerformNormalAttack(player);
-                }
+                // Standard polymorphic enemy attack
+                enemy.PerformNormalAttack(player);
 
                 // Updated check if player is defeated uses IsAlive property instead of Health > 0
                 if (!player.IsAlive)
