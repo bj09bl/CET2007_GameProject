@@ -49,6 +49,7 @@
     <Compile Include="GameException.cs" />
     <Compile Include="Goblin.cs" />
     <Compile Include="IHealable.cs" />
+    <Compile Include="Logger.cs" />
     <Compile Include="Paladin.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

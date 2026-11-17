@@ -18,6 +18,7 @@ namespace CET2007_GameProject
         {
             Console.WriteLine($"\n=== BATTLE START ===");
             Console.WriteLine($"You ({player.Name}) vs. {enemy.Name}!");
+            Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
 
             // Updated battle loop condition to use IsAlive instead of Health > 0
             while (player.IsAlive && enemy.IsAlive)
@@ -50,10 +51,12 @@ namespace CET2007_GameProject
                 {
                     case "1":
                         player.PerformNormalAttack(enemy);
+                        Logger.GetInstance().Log($"{player.Name} used {player.NormalAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
                         break;
 
                     case "2":
                         player.UseSpecialAbility(enemy);
+                        Logger.GetInstance().Log($"{player.Name} used {player.SpecialAbilityName} on {enemy.Name} (Enemy HP: {enemy.Health})");
                         break;
 
                     // Checks if player is IHealable when "3" is pressed
@@ -61,10 +64,12 @@ namespace CET2007_GameProject
                         if (player is IHealable healer)
                         {
                             healer.Heal(20);
+                            Logger.GetInstance().Log($"{player.Name} healed for 20 HP (Current HP: {player.Health})");
                         }
                         else
                         {
                             Console.WriteLine("You fled from the battle!");
+                            Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
                             return;
                         }
                         break;
@@ -73,6 +78,7 @@ namespace CET2007_GameProject
                         if (player is IHealable)
                         {
                             Console.WriteLine("You fled from the battle!");
+                            Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
                             return;
                         }
                         else
@@ -90,6 +96,7 @@ namespace CET2007_GameProject
                 if (!enemy.IsAlive)
                 {
                     Console.WriteLine($"\nVictory! {enemy.Name} has been defeated!");
+                    Logger.GetInstance().Log($"Victory! {player.Name} defeated {enemy.Name}");
                     break;
                 }
 
@@ -97,11 +104,13 @@ namespace CET2007_GameProject
                 Console.WriteLine($"\n[Enemy Turn]");
                 // Standard polymorphic enemy attack
                 enemy.PerformNormalAttack(player);
+                Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (Player HP: {player.Health})");
 
                 // Updated check if player is defeated uses IsAlive property instead of Health > 0
                 if (!player.IsAlive)
                 {
                     Console.WriteLine($"\nDefeat! {player.Name} has fallen in battle...");
+                    Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
                     break;
                 }
             }
