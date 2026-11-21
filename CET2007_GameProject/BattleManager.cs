@@ -16,6 +16,9 @@ namespace CET2007_GameProject
         /// </summary>
         public void StartBattle(Character player, Character enemy)
         {
+            player.ResetSpecialAbility();
+            enemy.ResetSpecialAbility();
+
             Console.WriteLine($"\n=== BATTLE START ===");
             Console.WriteLine($"You ({player.Name}) vs. {enemy.Name}!");
             Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
@@ -23,15 +26,19 @@ namespace CET2007_GameProject
             // Updated battle loop condition to use IsAlive instead of Health > 0
             while (player.IsAlive && enemy.IsAlive)
             {
+                int normalDamage = player.CalculateNormalDamage(enemy);
+                int specialDamage = player.CalculateSpecialDamage(enemy);
+                string specialStatus = player.SpecialAbilityUsed ? " [USED]" : "";
+
                 Console.WriteLine("\n----------------------------------");
                 Console.WriteLine(player);
                 Console.WriteLine(enemy);
                 Console.WriteLine("----------------------------------");
                 Console.WriteLine("Choose your action:");
-                Console.WriteLine($"1) Normal Attack ({player.NormalAttackName})"); // Dynamically shows normal attack name
-                Console.WriteLine($"2) Special Ability ({player.SpecialAbilityName})"); // Dynamically shows ability name
+                Console.WriteLine($"1) Normal Attack ({player.NormalAttackName}) - {normalDamage} dmg");
+                Console.WriteLine($"2) Special Ability ({player.SpecialAbilityName}){specialStatus} - {specialDamage} dmg");
 
-                // Only displays if the hero implements IHealable
+                // Only displays if the character implements IHealable
                 if (player is IHealable)
                 {
                     Console.WriteLine("3) Heal (Restore 20 HP)");
@@ -55,6 +62,12 @@ namespace CET2007_GameProject
                         break;
 
                     case "2":
+                        if (player.SpecialAbilityUsed)
+                        {
+                            Console.WriteLine($"{player.Name} has already used {player.SpecialAbilityName} this battle! Choose another action.");
+                            continue;
+                        }
+
                         player.UseSpecialAbility(enemy);
                         Logger.GetInstance().Log($"{player.Name} used {player.SpecialAbilityName} on {enemy.Name} (Enemy HP: {enemy.Health})");
                         break;
@@ -102,9 +115,16 @@ namespace CET2007_GameProject
 
                 // Enemy's turn to attack
                 Console.WriteLine($"\n[Enemy Turn]");
-                // Standard polymorphic enemy attack
-                enemy.PerformNormalAttack(player);
-                Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (Player HP: {player.Health})");
+                if (!enemy.SpecialAbilityUsed)
+                {
+                    enemy.UseSpecialAbility(player);
+                    Logger.GetInstance().Log($"{enemy.Name} used {enemy.SpecialAbilityName} on {player.Name} (Player HP: {player.Health})");
+                }
+                else
+                {
+                    enemy.PerformNormalAttack(player);
+                    Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (Player HP: {player.Health})");
+                }
 
                 // Updated check if player is defeated uses IsAlive property instead of Health > 0
                 if (!player.IsAlive)

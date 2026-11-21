@@ -18,6 +18,9 @@ namespace CET2007_GameProject
         public int AttackPower { get; set; }
         public int DefencePower { get; set; }
 
+        // Tracks whether the special ability has been used in the current battle
+        public bool SpecialAbilityUsed { get; set; } = false;
+
         // returns true as long as Health is above 0
         public bool IsAlive => Health > 0;
 
@@ -34,28 +37,48 @@ namespace CET2007_GameProject
             DefencePower = defencePower;
         }
 
-        /// <summary>
-        /// Applies incoming damage to the character, calculating damage based on defense power.
-        /// </summary>
-        public virtual void TakeDamage(int amount)
+        // Resets at the start of a fight
+        public virtual void ResetSpecialAbility()
         {
-            int damageTaken = amount - DefencePower;
-            if (damageTaken < 1) damageTaken = 1; // Minimum 1 damage
-            Health -= damageTaken;
+            SpecialAbilityUsed = false;
+        }
+
+        /// <summary>
+        /// Applies final calculated damage to the character.
+        /// </summary>
+        public virtual void TakeDamage(int damage)
+        {
+            if (damage < 1) damage = 1; // Minimum 1 damage
+            Health -= damage;
             if (Health < 0) Health = 0;
         }
 
         /// <summary>Gets the name of the character's normal attack.</summary>
         public virtual string NormalAttackName => "Normal Attack";
 
+        /// <summary>Calculates normal attack damage against a target before performing the attack.</summary>
+        public virtual int CalculateNormalDamage(Character target)
+        {
+            int damage = AttackPower - target.DefencePower;
+            return damage < 1 ? 1 : damage;
+        }
+
         /// <summary>Executes a normal attack against a target character.</summary>
         public virtual void PerformNormalAttack(Character target)
         {
-            int normalDamage = AttackPower - target.DefencePower;
-            if (normalDamage < 1) normalDamage = 1;
-
-            target.TakeDamage(AttackPower);
+            int normalDamage = CalculateNormalDamage(target);
             Console.WriteLine($"{Name} attacks {target.Name} for {normalDamage} damage.");
+            target.TakeDamage(normalDamage);
+        }
+
+        /// <summary>Gets the name of the character's unique special ability.</summary>
+        public virtual string SpecialAbilityName => "Special Ability";
+
+        /// <summary>Calculates special ability damage against a target before casting.</summary>
+        public virtual int CalculateSpecialDamage(Character target)
+        {
+            int damage = AttackPower - target.DefencePower;
+            return damage < 1 ? 1 : damage;
         }
 
         /// <summary>
@@ -63,18 +86,16 @@ namespace CET2007_GameProject
         /// </summary>
         public virtual void UseSpecialAbility(Character target)
         {
-            Console.WriteLine($"{Name} uses a special ability on {target.Name}!");
-            target.TakeDamage(AttackPower);
-        }
+            if (SpecialAbilityUsed)
+            {
+                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
+                return;
+            }
 
-        /// <summary>Gets the name of the character's unique special ability.</summary>
-        public virtual string SpecialAbilityName => "Special Ability";
-
-        /// <summary>Calculates the raw damage dealt by the special ability against a target's defense.</summary>
-        public virtual int CalculateSpecialDamage(Character target)
-        {
-            int damage = AttackPower - target.DefencePower;
-            return damage < 1 ? 1 : damage;
+            SpecialAbilityUsed = true;
+            int specialDamage = CalculateSpecialDamage(target);
+            Console.WriteLine($"{Name} uses {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
+            target.TakeDamage(specialDamage);
         }
 
         /// <summary>

@@ -34,11 +34,17 @@ namespace CET2007_GameProject
 
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = AttackPower - target.DefencePower;
-            if (normalDamage < 1) normalDamage = 1;
-
-            target.TakeDamage(AttackPower);
+            int normalDamage = CalculateNormalDamage(target);
             Console.WriteLine($"{Name} casts a magic missile at {target.Name} for {normalDamage} damage!");
+            target.TakeDamage(normalDamage);
+        }
+
+        public override string SpecialAbilityName => "Fireball";
+
+        public override int CalculateSpecialDamage(Character target)
+        {
+            int damage = (AttackPower + 15) - target.DefencePower;
+            return damage < 1 ? 1 : damage;
         }
 
         /// <summary>
@@ -46,12 +52,16 @@ namespace CET2007_GameProject
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            int specialDamage = (AttackPower + 15) - target.DefencePower;
-            if (specialDamage < 1) specialDamage = 1;
+            if (SpecialAbilityUsed)
+            {
+                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
+                return;
+            }
 
-            target.TakeDamage(AttackPower + 15);
+            SpecialAbilityUsed = true;
+            int specialDamage = CalculateSpecialDamage(target);
             Console.WriteLine($"{Name} hurls a fireball at {target.Name} for {specialDamage} damage!");
+            target.TakeDamage(specialDamage);
         }
-        public override string SpecialAbilityName => "Fireball";
     }
 }

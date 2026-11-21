@@ -16,22 +16,30 @@ namespace CET2007_GameProject
 
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = AttackPower - target.DefencePower;
-            if (normalDamage < 1) normalDamage = 1;
-
-            target.TakeDamage(AttackPower);
+            int normalDamage = CalculateNormalDamage(target);
             Console.WriteLine($"{Name} slashes with a rusted blade at {target.Name} for {normalDamage} damage!");
+            target.TakeDamage(normalDamage);
         }
 
         public override string SpecialAbilityName => "Shadow Strike";
+        public override int CalculateSpecialDamage(Character target)
+        {
+            int damage = (AttackPower + 6) - target.DefencePower;
+            return damage < 1 ? 1 : damage;
+        }
 
         public override void UseSpecialAbility(Character target)
         {
-            int specialDamage = (AttackPower + 6) - target.DefencePower;
-            if (specialDamage < 1) specialDamage = 1;
+            if (SpecialAbilityUsed)
+            {
+                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
+                return;
+            }
 
-            target.TakeDamage(AttackPower + 6);
+            SpecialAbilityUsed = true;
+            int specialDamage = CalculateSpecialDamage(target);
             Console.WriteLine($"{Name} unleashes a Shadow Strike on {target.Name} for {specialDamage} damage!");
+            target.TakeDamage(specialDamage);
         }
     }
 }
