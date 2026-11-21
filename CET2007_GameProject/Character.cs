@@ -105,5 +105,17 @@ namespace CET2007_GameProject
         {
             return $"{Name} | HP: {Health} | Atk: {AttackPower} | Def: {DefencePower}";
         }
+
+        public virtual string GetRosterDetails()
+        {
+            string details = $"ID: {Id,-3} | {Name,-17} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAbilityName} (1/battle)";
+
+            if (this is IHealable healer)
+            {
+                details += $" | Heal: {healer.HealAbilityName}";
+            }
+
+            return details;
+        }
     }
 }

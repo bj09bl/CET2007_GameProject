@@ -18,6 +18,8 @@ namespace CET2007_GameProject
         {
         }
 
+        public string HealAbilityName => "Lay on Hands";
+
         public void Heal(int amount)
         {
             int actualHeal = amount;
@@ -27,7 +29,7 @@ namespace CET2007_GameProject
             }
 
             Health += actualHeal;
-            Console.WriteLine($"{Name} channels holy light and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+            Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
         public override string NormalAttackName => "Sword Slash";

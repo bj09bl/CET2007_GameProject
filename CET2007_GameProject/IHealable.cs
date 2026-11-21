@@ -9,6 +9,7 @@ namespace CET2007_GameProject
     internal interface IHealable
     {
         int MaxHealth { get; }
+        string HealAbilityName { get; }
         void Heal(int amount);
     }
 }

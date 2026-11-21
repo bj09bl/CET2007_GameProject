@@ -28,20 +28,20 @@ namespace CET2007_GameProject
             {
                 int normalDamage = player.CalculateNormalDamage(enemy);
                 int specialDamage = player.CalculateSpecialDamage(enemy);
-                string specialStatus = player.SpecialAbilityUsed ? " [USED]" : "";
+                string specialUses = player.SpecialAbilityUsed ? "(0/1)" : "(1/1)";
 
                 Console.WriteLine("\n----------------------------------");
                 Console.WriteLine(player);
                 Console.WriteLine(enemy);
                 Console.WriteLine("----------------------------------");
                 Console.WriteLine("Choose your action:");
-                Console.WriteLine($"1) Normal Attack ({player.NormalAttackName}) - {normalDamage} dmg");
-                Console.WriteLine($"2) Special Ability ({player.SpecialAbilityName}){specialStatus} - {specialDamage} dmg");
+                Console.WriteLine($"1) {player.NormalAttackName} ({normalDamage} dmg)");
+                Console.WriteLine($"2) {player.SpecialAbilityName} ({specialDamage} dmg) {specialUses}");
 
                 // Only displays if the character implements IHealable
-                if (player is IHealable)
+                if (player is IHealable healer)
                 {
-                    Console.WriteLine("3) Heal (Restore 20 HP)");
+                    Console.WriteLine($"3) {healer.HealAbilityName} (+20 hp)");
                     Console.WriteLine("4) Quit Battle");
                 }
                 else
@@ -74,10 +74,10 @@ namespace CET2007_GameProject
 
                     // Checks if player is IHealable when "3" is pressed
                     case "3":
-                        if (player is IHealable healer)
+                        if (player is IHealable activeHealer)
                         {
-                            healer.Heal(20);
-                            Logger.GetInstance().Log($"{player.Name} healed for 20 HP (Current HP: {player.Health})");
+                            activeHealer.Heal(20);
+                            Logger.GetInstance().Log($"{player.Name} used {activeHealer.HealAbilityName} and healed for 20 HP (Current HP: {player.Health})");
                         }
                         else
                         {

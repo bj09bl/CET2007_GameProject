@@ -18,6 +18,8 @@ namespace CET2007_GameProject
         {
         }
 
+        public string HealAbilityName => "Potion of Healing";
+
         public void Heal(int amount)
         {
             int actualHeal = amount;
@@ -27,7 +29,7 @@ namespace CET2007_GameProject
             }
 
             Health += actualHeal;
-            Console.WriteLine($"{Name} drinks a healing potion and restores {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+            Console.WriteLine($"{Name} drinks a {HealAbilityName} and restores {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
         public override string NormalAttackName => "Magic Missile";

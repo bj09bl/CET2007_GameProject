@@ -47,6 +47,7 @@
     <Compile Include="Character.cs" />
     <Compile Include="Dragon.cs" />
     <Compile Include="GameException.cs" />
+    <Compile Include="GameManager.cs" />
     <Compile Include="Goblin.cs" />
     <Compile Include="IHealable.cs" />
     <Compile Include="Logger.cs" />

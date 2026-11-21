@@ -8,7 +8,7 @@ namespace CET2007_GameProject
 {
     internal class Dragon : Character
     {
-        public Dragon(int id, string name = "Elder Dragon") : base(id, name, health: 120, attackPower: 22, defencePower: 10)
+        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 120, attackPower: 22, defencePower: 10)
         {
         }
 
@@ -39,7 +39,7 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} incinerates {target.Name} with Dragon Breath for {specialDamage} massive damage!");
+            Console.WriteLine($"{Name} incinerates {target.Name} with Dragon Breath for {specialDamage} damage!");
             target.TakeDamage(specialDamage);
         }
     }

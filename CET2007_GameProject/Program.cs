@@ -11,22 +11,7 @@ namespace CET2007_GameProject
     {
         static void Main(string[] args)
         {
-            // Initialize our character roster using a List<Character>
-            List<Character> heroRoster = new List<Character>
-            {
-                new Paladin(1, "Paladin"),
-                new Rogue(2, "Rogue"),
-                new Wizard(3, "Wizard")
-            };
-
-            // Initialize our enemy roster using a List<Character>
-            List<Character> enemyRoster = new List<Character>
-            {
-                new Goblin(99, "Goblin Brute"),
-                new Skeleton(98, "Skeleton Warrior"),
-                new Dragon(97, "Elder Dragon")
-            };
-
+            GameManager gameManager = new GameManager();
             BattleManager battleManager = new BattleManager();
             bool running = true;
 
@@ -47,7 +32,7 @@ namespace CET2007_GameProject
                 {
                     case "1":
                         Console.WriteLine("=== CHARACTER ROSTER ===");
-                        foreach (var character in heroRoster)
+                        foreach (var character in gameManager.HeroRoster)
                         {
                             Console.WriteLine($"- ID: {character.Id} | {character}");
                         }
@@ -57,7 +42,7 @@ namespace CET2007_GameProject
 
                     case "2":
                         Console.WriteLine("=== ENEMY ROSTER ===");
-                        foreach (var character in enemyRoster)
+                        foreach (var character in gameManager.EnemyRoster)
                         {
                             Console.WriteLine($"- ID: {character.Id} | {character}");
                         }
@@ -70,9 +55,9 @@ namespace CET2007_GameProject
                         {
                             // 1. Choose Hero
                             Console.WriteLine("Choose your hero:");
-                            for (int i = 0; i < heroRoster.Count; i++)
+                            for (int i = 0; i < gameManager.HeroRoster.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}) {heroRoster[i].Name} (HP: {heroRoster[i].Health}, ATK: {heroRoster[i].AttackPower}, DEF: {heroRoster[i].DefencePower})");
+                                Console.WriteLine($"{i + 1}) {gameManager.HeroRoster[i].Name} (HP: {gameManager.HeroRoster[i].Health}, ATK: {gameManager.HeroRoster[i].AttackPower}, DEF: {gameManager.HeroRoster[i].DefencePower})");
                             }
                             Console.Write("Enter hero number: ");
 
@@ -81,18 +66,18 @@ namespace CET2007_GameProject
                                 throw new FormatException("Input must be a valid numeric value.");
                             }
 
-                            if (heroIndex < 1 || heroIndex > heroRoster.Count)
+                            if (heroIndex < 1 || heroIndex > gameManager.HeroRoster.Count)
                             {
                                 throw new InvalidCharacterSelectionException("Hero selection index is out of range.", heroIndex);
                             }
 
-                            Character selectedHero = heroRoster[heroIndex - 1];
+                            Character selectedHero = gameManager.HeroRoster[heroIndex - 1];
 
                             // 2. Choose Enemy
                             Console.WriteLine("\nChoose your opponent:");
-                            for (int i = 0; i < enemyRoster.Count; i++)
+                            for (int i = 0; i < gameManager.EnemyRoster.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}) {enemyRoster[i].Name} (HP: {enemyRoster[i].Health}, ATK: {enemyRoster[i].AttackPower}, DEF: {enemyRoster[i].DefencePower})");
+                                Console.WriteLine($"{i + 1}) {gameManager.EnemyRoster[i].Name} (HP: {gameManager.EnemyRoster[i].Health}, ATK: {gameManager.EnemyRoster[i].AttackPower}, DEF: {gameManager.EnemyRoster[i].DefencePower})");
                             }
                             Console.Write("Enter enemy number: ");
 
@@ -101,12 +86,12 @@ namespace CET2007_GameProject
                                 throw new FormatException("Input must be a valid numeric value.");
                             }
 
-                            if (enemyIndex < 1 || enemyIndex > enemyRoster.Count)
+                            if (enemyIndex < 1 || enemyIndex > gameManager.EnemyRoster.Count)
                             {
                                 throw new InvalidCharacterSelectionException("Enemy selection index is out of range.", enemyIndex);
                             }
 
-                            Character selectedEnemy = enemyRoster[enemyIndex - 1];
+                            Character selectedEnemy = gameManager.EnemyRoster[enemyIndex - 1];
 
                             // Start the battle with both selections
                             battleManager.StartBattle(selectedHero, selectedEnemy);
