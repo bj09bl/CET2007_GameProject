@@ -14,11 +14,11 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Wizard class with unique stats.
         /// </summary>
-        public Wizard(int id, string name) : base(id, name, health: 85, attackPower: 24, defencePower: 4)
+        public Wizard(int id, string name) : base(id, name, health: 75, attackPower: 28, defencePower: 8)
         {
         }
 
-        public string HealAbilityName => "Potion of Healing";
+        public string HealAbilityName => "Potion";
 
         public void Heal(int amount)
         {
@@ -45,7 +45,7 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 15) - target.DefencePower;
+            int damage = (AttackPower + 20) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 

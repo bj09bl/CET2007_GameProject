@@ -14,11 +14,11 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Paladin class with unique stats.
         /// </summary>
-        public Paladin(int id, string name) : base(id, name, health: 120, attackPower: 12, defencePower: 12)
+        public Paladin(int id, string name) : base(id, name, health: 125, attackPower: 20, defencePower: 12)
         {
         }
 
-        public string HealAbilityName => "Lay on Hands";
+        public string HealAbilityName => "Bandage Wounds";
 
         public void Heal(int amount)
         {
@@ -45,7 +45,7 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 10) - target.DefencePower;
+            int damage = (AttackPower + 15) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 

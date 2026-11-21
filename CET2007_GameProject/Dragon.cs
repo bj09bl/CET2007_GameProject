@@ -8,7 +8,7 @@ namespace CET2007_GameProject
 {
     internal class Dragon : Character
     {
-        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 120, attackPower: 22, defencePower: 10)
+        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 134, attackPower: 20, defencePower: 9)
         {
         }
 

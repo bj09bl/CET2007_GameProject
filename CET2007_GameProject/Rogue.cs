@@ -15,7 +15,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Rogue class with unique stats.
         /// </summary>
-        public Rogue(int id, string name) : base(id, name, health: 100, attackPower: 18, defencePower: 8)
+        public Rogue(int id, string name) : base(id, name, health: 100, attackPower: 24, defencePower: 10)
         {
         }
 
@@ -32,7 +32,7 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 12) - target.DefencePower;
+            int damage = (AttackPower + 15) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 

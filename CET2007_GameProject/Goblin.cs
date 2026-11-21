@@ -8,7 +8,7 @@ namespace CET2007_GameProject
 {
     internal class Goblin : Character
     {
-        public Goblin(int id, string name = "Goblin Brute") : base(id, name, health: 60, attackPower: 14, defencePower: 4)
+        public Goblin(int id, string name = "Goblin Brute") : base(id, name, health: 62, attackPower: 14, defencePower: 5)
         {
         }
         public override string NormalAttackName => "Club Smash";

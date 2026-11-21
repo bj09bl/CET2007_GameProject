@@ -24,7 +24,7 @@ namespace CET2007_GameProject
             {
                 new Goblin(99, "Goblin Brute"),
                 new Skeleton(98, "Skeleton Warrior"),
-                new Dragon(97, "Elder Dragon")
+                new Dragon(97, "Ancient Dragon")
             };
         }
     }

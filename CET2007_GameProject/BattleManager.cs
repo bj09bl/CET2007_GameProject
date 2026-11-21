@@ -54,6 +54,7 @@ namespace CET2007_GameProject
                 string input = Console.ReadLine();
                 Console.WriteLine();
 
+                Console.WriteLine("\n[Player Turn]");
                 switch (input)
                 {
                     case "1":

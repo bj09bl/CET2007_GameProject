@@ -8,7 +8,7 @@ namespace CET2007_GameProject
 {
     internal class Skeleton : Character
     {
-        public Skeleton(int id, string name = "Skeleton Warrior") : base(id, name, health: 75, attackPower: 16, defencePower: 6)
+        public Skeleton(int id, string name = "Skeleton Warrior") : base(id, name, health: 84, attackPower: 16, defencePower: 7)
         {
         }
 
