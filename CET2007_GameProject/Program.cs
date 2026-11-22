@@ -61,7 +61,7 @@ namespace CET2007_GameProject
                             Console.WriteLine("Choose your hero:");
                             for (int i = 0; i < gameManager.HeroRoster.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}) {gameManager.HeroRoster[i].Name} (HP: {gameManager.HeroRoster[i].Health}, ATK: {gameManager.HeroRoster[i].AttackPower}, DEF: {gameManager.HeroRoster[i].DefencePower})");
+                                Console.WriteLine($"{i + 1}) {gameManager.HeroRoster[i].Name} (Lv.{gameManager.HeroRoster[i].Level})");
                             }
                             Console.Write("Enter hero number: ");
 
@@ -81,7 +81,7 @@ namespace CET2007_GameProject
                             Console.WriteLine("\nChoose your opponent:");
                             for (int i = 0; i < gameManager.EnemyRoster.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}) {gameManager.EnemyRoster[i].Name} (HP: {gameManager.EnemyRoster[i].Health}, ATK: {gameManager.EnemyRoster[i].AttackPower}, DEF: {gameManager.EnemyRoster[i].DefencePower})");
+                                Console.WriteLine($"{i + 1}) {gameManager.EnemyRoster[i].Name} (Lv.{gameManager.EnemyRoster[i].Level})");
                             }
                             Console.Write("Enter enemy number: ");
 

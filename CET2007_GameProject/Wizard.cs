@@ -19,37 +19,23 @@ namespace CET2007_GameProject
         }
 
         public string HealAbilityName => "Potion";
+        public override string NormalDamageType => "ice";
+        public override string NormalAttackName => "Magic Missile";
+        public override string SpecialDamageType => "fire";
+        public override string SpecialAbilityName => "Fireball";
 
         public void Heal(int amount)
         {
-            int actualHeal = amount;
-            if (Health + actualHeal > MaxHealth)
-            {
-                actualHeal = MaxHealth - Health;
-            }
-
+            int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} drinks a {HealAbilityName} and restores {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
-        public override string NormalDamageType => "ice";
-        public override string NormalAttackName => "Magic Missile";
-
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = CalculateNormalDamage(target);
-            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
-
-            Console.Write($"{Name} casts a ");
-            WriteColored(NormalAttackName, normalColor);
-            Console.Write($" at {target.Name} for ");
-            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
-            Console.WriteLine("!");
-            target.TakeDamage(normalDamage);
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} casts a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
-
-        public override string SpecialDamageType => "fire";
-        public override string SpecialAbilityName => "Fireball";
 
         public override int CalculateSpecialDamage(Character target)
         {
@@ -69,15 +55,8 @@ namespace CET2007_GameProject
             }
 
             SpecialAbilityUsed = true;
-            int specialDamage = CalculateSpecialDamage(target);
-            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
-
-            Console.Write($"{Name} hurls a ");
-            WriteColored(SpecialAbilityName, specialColor);
-            Console.Write($" at {target.Name} for ");
-            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
-            Console.WriteLine("!");
-            target.TakeDamage(specialDamage);
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} hurls a ", SpecialAbilityName, " at", target, damage, SpecialDamageType);
         }
     }
 }

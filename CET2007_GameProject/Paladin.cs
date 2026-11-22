@@ -19,37 +19,23 @@ namespace CET2007_GameProject
         }
 
         public string HealAbilityName => "Bandage Wounds";
+        public override string NormalDamageType => "slash";
+        public override string NormalAttackName => "Sword Slash";
+        public override string SpecialDamageType => "radiant";
+        public override string SpecialAbilityName => "Divine Smite";
 
         public void Heal(int amount)
         {
-            int actualHeal = amount;
-            if (Health + actualHeal > MaxHealth)
-            {
-                actualHeal = MaxHealth - Health;
-            }
-
+            int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
-        public override string NormalDamageType => "slash";
-        public override string NormalAttackName => "Sword Slash";
-
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = CalculateNormalDamage(target);
-            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
-
-            Console.Write($"{Name} swings a ");
-            WriteColored(NormalAttackName, normalColor);
-            Console.Write($" at {target.Name} for ");
-            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
-            Console.WriteLine("!");
-            target.TakeDamage(normalDamage);
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
-
-        public override string SpecialDamageType => "radiant";
-        public override string SpecialAbilityName => "Divine Smite";
 
         public override int CalculateSpecialDamage(Character target)
         {
@@ -69,15 +55,8 @@ namespace CET2007_GameProject
             }
 
             SpecialAbilityUsed = true;
-            int specialDamage = CalculateSpecialDamage(target);
-            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
-
-            Console.Write($"{Name} delivers a ");
-            WriteColored(SpecialAbilityName, specialColor);
-            Console.Write($" to {target.Name} for ");
-            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
-            Console.WriteLine("!");
-            target.TakeDamage(specialDamage);
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} delivers a ", SpecialAbilityName, " to", target, damage, SpecialDamageType);
         }
     }
 }

@@ -21,22 +21,14 @@ namespace CET2007_GameProject
 
         public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Dagger Slash";
+        public override string SpecialDamageType => "poison";
+        public override string SpecialAbilityName => "Sneak attack";
 
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = CalculateNormalDamage(target);
-            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
-
-            Console.Write($"{Name} strikes with a ");
-            WriteColored(NormalAttackName, normalColor);
-            Console.Write($" at {target.Name} for ");
-            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
-            Console.WriteLine("!");
-            target.TakeDamage(normalDamage);
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} strikes with a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
-
-        public override string SpecialDamageType => "poison";
-        public override string SpecialAbilityName => "Sneak attack";
 
         public override int CalculateSpecialDamage(Character target)
         {
@@ -56,15 +48,8 @@ namespace CET2007_GameProject
             }
 
             SpecialAbilityUsed = true;
-            int specialDamage = CalculateSpecialDamage(target);
-            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
-
-            Console.Write($"{Name} executes a ");
-            WriteColored(SpecialAbilityName, specialColor);
-            Console.Write($" on {target.Name} for ");
-            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
-            Console.WriteLine("!");
-            target.TakeDamage(specialDamage);
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} executes a ", SpecialAbilityName, " on", target, damage, SpecialDamageType);
         }
     }
 }

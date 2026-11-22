@@ -205,5 +205,24 @@ namespace CET2007_GameProject
                     return ConsoleColor.Gray;
             }
         }
+
+        public void ExecuteColoredAttack(
+            string prefixText,
+            string abilityName,
+            string prepositionText,
+            Character target,
+            int damage,
+            string damageType)
+        {
+            ConsoleColor color = GetDamageColor(damageType);
+
+            Console.Write(prefixText);
+            WriteColored(abilityName, color);
+            Console.Write($"{prepositionText} {target.Name} for ");
+            WriteColored($"{damage} {damageType} damage", color);
+            Console.WriteLine("!");
+
+            target.TakeDamage(damage);
+        }
     }
 }

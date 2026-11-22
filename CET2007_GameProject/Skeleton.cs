@@ -17,25 +17,17 @@ namespace CET2007_GameProject
         }
 
         public override bool ShowExperience => false;
-
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Bone Slash";
+        public override string SpecialDamageType => "necrotic";
+        public override string SpecialAbilityName => "Shadow Strike";
 
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = CalculateNormalDamage(target);
-            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
-
-            Console.Write($"{Name} slashes with a ");
-            WriteColored(NormalAttackName, normalColor);
-            Console.Write($" at {target.Name} for ");
-            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
-            Console.WriteLine("!");
-            target.TakeDamage(normalDamage);
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} slashes with a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
 
-        public override string SpecialDamageType => "necrotic";
-        public override string SpecialAbilityName => "Shadow Strike";
         public override int CalculateSpecialDamage(Character target)
         {
             int damage = (AttackPower + 10) - target.DefencePower;
@@ -44,22 +36,9 @@ namespace CET2007_GameProject
 
         public override void UseSpecialAbility(Character target)
         {
-            if (SpecialAbilityUsed)
-            {
-                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
-                return;
-            }
-
             SpecialAbilityUsed = true;
-            int specialDamage = CalculateSpecialDamage(target);
-            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
-
-            Console.Write($"{Name} unleashes a ");
-            WriteColored(SpecialAbilityName, specialColor);
-            Console.Write($" on {target.Name} for ");
-            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
-            Console.WriteLine("!");
-            target.TakeDamage(specialDamage);
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} unleashes a ", SpecialAbilityName, " on", target, damage, SpecialDamageType);
         }
     }
 }

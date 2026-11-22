@@ -17,25 +17,16 @@ namespace CET2007_GameProject
         }
 
         public override bool ShowExperience => false;
-
         public override string NormalDamageType => "blunt";
         public override string NormalAttackName => "Club Smash";
+        public override string SpecialDamageType => "slash";
+        public override string SpecialAbilityName => "Frenzied Attack";
 
         public override void PerformNormalAttack(Character target)
         {
-            int normalDamage = CalculateNormalDamage(target);
-            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
-
-            Console.Write($"{Name} swings a heavy ");
-            WriteColored(NormalAttackName, normalColor);
-            Console.Write($" at {target.Name} for ");
-            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
-            Console.WriteLine("!");
-            target.TakeDamage(normalDamage);
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
-
-        public override string SpecialDamageType => "slash";
-        public override string SpecialAbilityName => "Frenzied Attack";
 
         public override int CalculateSpecialDamage(Character target)
         {
@@ -45,22 +36,9 @@ namespace CET2007_GameProject
 
         public override void UseSpecialAbility(Character target)
         {
-            if (SpecialAbilityUsed)
-            {
-                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
-                return;
-            }
-
             SpecialAbilityUsed = true;
-            int specialDamage = CalculateSpecialDamage(target);
-            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
-
-            Console.Write($"{Name} performs a ");
-            WriteColored(SpecialAbilityName, specialColor);
-            Console.Write($" on {target.Name} for ");
-            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
-            Console.WriteLine("!");
-            target.TakeDamage(specialDamage);
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} performs a ", SpecialAbilityName, " on", target, damage, SpecialDamageType);
         }
     }
 }
