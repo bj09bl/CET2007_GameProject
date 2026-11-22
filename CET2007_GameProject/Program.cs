@@ -13,6 +13,7 @@ namespace CET2007_GameProject
         {
             GameManager gameManager = new GameManager();
             BattleManager battleManager = new BattleManager();
+            FileManager fileManager = new FileManager();
             bool running = true;
 
             while (running)
@@ -22,6 +23,9 @@ namespace CET2007_GameProject
                 Console.WriteLine("1) View Character Roster");
                 Console.WriteLine("2) View Enemy Roster");
                 Console.WriteLine("3) Start Battle");
+                Console.WriteLine("4) Save Hero Roster");
+                Console.WriteLine("5) View Saved Hero Roster (JSON)");
+                Console.WriteLine("6) Reset / Delete Saved Progress");
                 Console.WriteLine("0) Exit");
                 Console.Write("Choose an option: ");
 
@@ -114,6 +118,49 @@ namespace CET2007_GameProject
                             Console.WriteLine("Press any key to continue...");
                             Console.ReadKey();
                         }
+                        break;
+
+                    case "4":
+                        fileManager.SaveRoster(gameManager.HeroRoster);
+                        Console.WriteLine("Hero roster saved to roster.json.");
+                        Console.WriteLine("\nPress any key to return to menu...");
+                        Console.ReadKey();
+                        break;
+
+                    case "5":
+                        List<CharacterSave> savedRoster = fileManager.LoadRoster();
+                        Console.WriteLine("=== SAVED HERO ROSTER (JSON) ===");
+                        if (savedRoster.Count == 0)
+                        {
+                            Console.WriteLine("No saved characters found.");
+                        }
+                        else
+                        {
+                            foreach (CharacterSave item in savedRoster)
+                            {
+                                Console.WriteLine($"- {item}");
+                            }
+                        }
+                        Console.WriteLine("\nPress any key to return to menu...");
+                        Console.ReadKey();
+                        break;
+
+                    case "6":
+                        Console.Write("Are you sure you want to delete saved progress (roster.json)? (y/n): ");
+                        string confirm = Console.ReadLine()?.Trim().ToLower();
+                        if (confirm == "y")
+                        {
+                            bool deleted = fileManager.DeleteSavedRoster();
+                            Console.WriteLine(deleted
+                                ? "Saved progress deleted (roster.json removed)."
+                                : "No saved progress file found to delete.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Reset cancelled.");
+                        }
+                        Console.WriteLine("\nPress any key to return to menu...");
+                        Console.ReadKey();
                         break;
 
                     case "0":

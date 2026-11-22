@@ -14,7 +14,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Paladin class with unique stats.
         /// </summary>
-        public Paladin(int id, string name) : base(id, name, health: 125, attackPower: 20, defencePower: 12)
+        public Paladin(int id, string name) : base(id, name, health: 65, attackPower: 13, defencePower: 9)
         {
         }
 
@@ -37,7 +37,7 @@ namespace CET2007_GameProject
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} swings their sword at {target.Name} for {normalDamage} damage!");
+            Console.WriteLine($"{Name} swings a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
             target.TakeDamage(normalDamage);
         }
 
@@ -45,7 +45,7 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 15) - target.DefencePower;
+            int damage = (AttackPower + 10) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 
@@ -62,7 +62,7 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} delivers a Divine Smite to {target.Name} for {specialDamage} damage!");
+            Console.WriteLine($"{Name} delivers a {SpecialAbilityName} to {target.Name} for {specialDamage} damage!");
             target.TakeDamage(specialDamage);
         }
     }

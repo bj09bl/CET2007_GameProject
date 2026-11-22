@@ -18,9 +18,10 @@ namespace CET2007_GameProject
         {
             player.ResetSpecialAbility();
             enemy.ResetSpecialAbility();
+            enemy.Health = enemy.MaxHealth;
 
             Console.WriteLine($"\n=== BATTLE START ===");
-            Console.WriteLine($"You ({player.Name}) vs. {enemy.Name}!");
+            Console.WriteLine($"{player.Name} vs. {enemy.Name}!");
             Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
 
             // Updated battle loop condition to use IsAlive instead of Health > 0
@@ -30,10 +31,10 @@ namespace CET2007_GameProject
                 int specialDamage = player.CalculateSpecialDamage(enemy);
                 string specialUses = player.SpecialAbilityUsed ? "(0/1)" : "(1/1)";
 
-                Console.WriteLine("\n----------------------------------");
+                Console.WriteLine("\n--------------------------------------------------------------------");
                 Console.WriteLine(player);
                 Console.WriteLine(enemy);
-                Console.WriteLine("----------------------------------");
+                Console.WriteLine("--------------------------------------------------------------------");
                 Console.WriteLine("Choose your action:");
                 Console.WriteLine($"1) {player.NormalAttackName} ({normalDamage} dmg)");
                 Console.WriteLine($"2) {player.SpecialAbilityName} ({specialDamage} dmg) {specialUses}");
@@ -134,6 +135,18 @@ namespace CET2007_GameProject
                     Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
                     break;
                 }
+            }
+
+            // Award XP after the battle loop ends if the hero won
+            if (player.IsAlive && !enemy.IsAlive)
+            {
+                int xpReward = enemy.MaxHealth; // Goblin = 60, Skeleton = 85, Dragon = 135
+                player.GainExperience(xpReward);
+                Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
+
+                // Restore HP after victory so the hero is ready for the next fight
+                player.Health = player.MaxHealth;
+                Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
             }
         }
     }

@@ -18,6 +18,18 @@ namespace CET2007_GameProject
         public int AttackPower { get; set; }
         public int DefencePower { get; set; }
 
+        // Gets or sets the character's current level
+        public int Level { get; set; } = 1;
+
+        // Gets or sets the character's current experience points toward the next level
+        public int Experience { get; set; } = 0;
+
+        // Gets or sets the experience points required to reach the next level
+        public int ExperienceToNextLevel { get; set; } = 60;
+
+        // Controls whether XP progress is shown when formatting this character
+        public virtual bool ShowExperience => true;
+
         // Tracks whether the special ability has been used in the current battle
         public bool SpecialAbilityUsed { get; set; } = false;
 
@@ -99,16 +111,56 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
+        /// Adds experience points and triggers level-ups whenever the xp threshold is met.
+        /// </summary>
+        public virtual void GainExperience(int amount)
+        {
+            if (amount <= 0) return;
+
+            Experience += amount;
+            Console.WriteLine($"{Name} gained {amount} XP! ({Experience}/{ExperienceToNextLevel} XP)");
+
+            while (Experience >= ExperienceToNextLevel)
+            {
+                Experience -= ExperienceToNextLevel;
+                LevelUp();
+            }
+        }
+
+        /// <summary>
+        /// Increases the character's level, permanently boosts stats, restores health, and raises the next XP threshold.
+        /// </summary>
+        public virtual void LevelUp()
+        {
+            Level++;
+            MaxHealth += 15;
+            Health = MaxHealth;
+            AttackPower += 3;
+            DefencePower += 2;
+            ExperienceToNextLevel += 30;
+
+            Console.WriteLine($"*** {Name} reached Level {Level}! (+15 Max HP, +3 ATK, +2 DEF) ***");
+        }
+
+        /// <summary>
         /// Returns a formatted string of the character's current stats.
         /// </summary>
         public override string ToString()
         {
-            return $"{Name} | HP: {Health} | Atk: {AttackPower} | Def: {DefencePower}";
+            string title = $"Lv.{Level} {Name}";
+            string stats = $"HP: {Health}/{MaxHealth} | Atk: {AttackPower} | Def: {DefencePower}";
+            string xpText = ShowExperience ? $" | XP: {Experience}/{ExperienceToNextLevel}" : "";
+
+            return $"{title,-20} | {stats}{xpText}";
         }
 
+        /// <summary>
+        /// Returns detailed roster information including level, XP, stats, and abilities.
+        /// </summary>
         public virtual string GetRosterDetails()
         {
-            string details = $"ID: {Id,-3} | {Name,-17} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAbilityName} (1/battle)";
+            string xpText = ShowExperience ? $" | XP: {Experience,3}/{ExperienceToNextLevel,-3}" : "";
+            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAbilityName} (1/battle)";
 
             if (this is IHealable healer)
             {

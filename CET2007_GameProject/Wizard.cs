@@ -14,7 +14,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Wizard class with unique stats.
         /// </summary>
-        public Wizard(int id, string name) : base(id, name, health: 75, attackPower: 28, defencePower: 8)
+        public Wizard(int id, string name) : base(id, name, health: 50, attackPower: 17, defencePower: 4)
         {
         }
 
@@ -37,7 +37,7 @@ namespace CET2007_GameProject
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} casts a magic missile at {target.Name} for {normalDamage} damage!");
+            Console.WriteLine($"{Name} casts a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
             target.TakeDamage(normalDamage);
         }
 
@@ -45,7 +45,7 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 20) - target.DefencePower;
+            int damage = (AttackPower + 15) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 
@@ -62,7 +62,7 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} hurls a fireball at {target.Name} for {specialDamage} damage!");
+            Console.WriteLine($"{Name} hurls a {SpecialAbilityName} at {target.Name} for {specialDamage} damage!");
             target.TakeDamage(specialDamage);
         }
     }

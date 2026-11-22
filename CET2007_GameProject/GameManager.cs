@@ -15,9 +15,9 @@ namespace CET2007_GameProject
         {
             HeroRoster = new List<Character>
             {
-                new Paladin(1, "Paladin"),
-                new Rogue(2, "Rogue"),
-                new Wizard(3, "Wizard")
+                new Paladin(1, "Holy Paladin"),
+                new Rogue(2, "Assassin Rogue"),
+                new Wizard(3, "Fire Wizard")
             };
 
             EnemyRoster = new List<Character>

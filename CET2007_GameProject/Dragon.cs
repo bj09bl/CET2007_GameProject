@@ -6,18 +6,24 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// Level 5 boss enemy with high health, high defense, and heavy breath damage.
+    /// </summary>
     internal class Dragon : Character
     {
-        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 134, attackPower: 20, defencePower: 9)
+        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 135, attackPower: 20, defencePower: 9)
         {
+            Level = 5;
         }
+
+        public override bool ShowExperience => false;
 
         public override string NormalAttackName => "Tail Whip";
 
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} lashes out with a heavy tail at {target.Name} for {normalDamage} damage!");
+            Console.WriteLine($"{Name} lashes out with a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
             target.TakeDamage(normalDamage);
         }
 
@@ -39,7 +45,7 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} incinerates {target.Name} with Dragon Breath for {specialDamage} damage!");
+            Console.WriteLine($"{Name} incinerates {target.Name} with {SpecialAbilityName} for {specialDamage} damage!");
             target.TakeDamage(specialDamage);
         }
     }

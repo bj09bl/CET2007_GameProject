@@ -6,16 +6,24 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// Level 1 starter enemy with low defense and moderate attack power.
+    /// </summary>
     internal class Goblin : Character
     {
-        public Goblin(int id, string name = "Goblin Brute") : base(id, name, health: 62, attackPower: 14, defencePower: 5)
+        public Goblin(int id, string name = "Goblin Brute") : base(id, name, health: 60, attackPower: 14, defencePower: 5)
         {
+            Level = 1;
         }
+
+        public override bool ShowExperience => false;
+
         public override string NormalAttackName => "Club Smash";
+
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} smashes with a club at {target.Name} for {normalDamage} damage!");
+            Console.WriteLine($"{Name} swings a heavy {NormalAttackName} at {target.Name} for {normalDamage} damage!");
             target.TakeDamage(normalDamage);
         }
 
@@ -36,7 +44,7 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} performs a Frenzied Attack on {target.Name} for {specialDamage} damage!");
+            Console.WriteLine($"{Name} performs a {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
             target.TakeDamage(specialDamage);
         }
     }
