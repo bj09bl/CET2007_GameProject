@@ -36,8 +36,36 @@ namespace CET2007_GameProject
                 Console.WriteLine(enemy);
                 Console.WriteLine("--------------------------------------------------------------------");
                 Console.WriteLine("Choose your action:");
-                Console.WriteLine($"1) {player.NormalAttackName} ({normalDamage} dmg)");
-                Console.WriteLine($"2) {player.SpecialAbilityName} ({specialDamage} dmg) {specialUses}");
+
+                string normalNamePadded = player.NormalAttackName.PadRight(15);
+                string specialNamePadded = player.SpecialAbilityName.PadRight(15);
+
+                string normalDmgText = $"{normalDamage} dmg".PadRight(8);
+                string specialDmgText = $"{specialDamage} dmg".PadRight(8);
+
+                string normalTypeText = $"[{player.NormalDamageType,-7}]";
+                string specialTypeText = $"[{player.SpecialDamageType,-7}]";
+
+                ConsoleColor normalColor = Character.GetDamageColor(player.NormalDamageType);
+                ConsoleColor specialColor = Character.GetDamageColor(player.SpecialDamageType);
+
+                // 1) Normal Attack
+                Console.Write("1) ");
+                Character.WriteColored(normalNamePadded, normalColor);
+                Console.Write(" | ");
+                Character.WriteColored(normalDmgText, ConsoleColor.Red);
+                Console.Write(" | ");
+                Character.WriteColored(normalTypeText, normalColor);
+                Console.WriteLine(" | (unlimited)");
+
+                // 2) Special Ability
+                Console.Write("2) ");
+                Character.WriteColored(specialNamePadded, specialColor);
+                Console.Write(" | ");
+                Character.WriteColored(specialDmgText, ConsoleColor.Red);
+                Console.Write(" | ");
+                Character.WriteColored(specialTypeText, specialColor);
+                Console.WriteLine($" | {specialUses}");
 
                 // Only displays if the character implements IHealable
                 if (player is IHealable healer)

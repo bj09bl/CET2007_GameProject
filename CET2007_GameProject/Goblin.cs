@@ -18,15 +18,23 @@ namespace CET2007_GameProject
 
         public override bool ShowExperience => false;
 
+        public override string NormalDamageType => "blunt";
         public override string NormalAttackName => "Club Smash";
 
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} swings a heavy {NormalAttackName} at {target.Name} for {normalDamage} damage!");
+            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
+
+            Console.Write($"{Name} swings a heavy ");
+            WriteColored(NormalAttackName, normalColor);
+            Console.Write($" at {target.Name} for ");
+            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
+            Console.WriteLine("!");
             target.TakeDamage(normalDamage);
         }
 
+        public override string SpecialDamageType => "slash";
         public override string SpecialAbilityName => "Frenzied Attack";
 
         public override int CalculateSpecialDamage(Character target)
@@ -34,6 +42,7 @@ namespace CET2007_GameProject
             int damage = (AttackPower + 8) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
+
         public override void UseSpecialAbility(Character target)
         {
             if (SpecialAbilityUsed)
@@ -44,7 +53,13 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} performs a {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
+            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
+
+            Console.Write($"{Name} performs a ");
+            WriteColored(SpecialAbilityName, specialColor);
+            Console.Write($" on {target.Name} for ");
+            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
+            Console.WriteLine("!");
             target.TakeDamage(specialDamage);
         }
     }

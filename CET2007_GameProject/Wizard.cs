@@ -32,15 +32,23 @@ namespace CET2007_GameProject
             Console.WriteLine($"{Name} drinks a {HealAbilityName} and restores {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
+        public override string NormalDamageType => "ice";
         public override string NormalAttackName => "Magic Missile";
 
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} casts a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
+            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
+
+            Console.Write($"{Name} casts a ");
+            WriteColored(NormalAttackName, normalColor);
+            Console.Write($" at {target.Name} for ");
+            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
+            Console.WriteLine("!");
             target.TakeDamage(normalDamage);
         }
 
+        public override string SpecialDamageType => "fire";
         public override string SpecialAbilityName => "Fireball";
 
         public override int CalculateSpecialDamage(Character target)
@@ -62,7 +70,13 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} hurls a {SpecialAbilityName} at {target.Name} for {specialDamage} damage!");
+            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
+
+            Console.Write($"{Name} hurls a ");
+            WriteColored(SpecialAbilityName, specialColor);
+            Console.Write($" at {target.Name} for ");
+            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
+            Console.WriteLine("!");
             target.TakeDamage(specialDamage);
         }
     }

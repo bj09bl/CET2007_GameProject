@@ -32,15 +32,23 @@ namespace CET2007_GameProject
             Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
+        public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Sword Slash";
 
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} swings a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
+            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
+
+            Console.Write($"{Name} swings a ");
+            WriteColored(NormalAttackName, normalColor);
+            Console.Write($" at {target.Name} for ");
+            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
+            Console.WriteLine("!");
             target.TakeDamage(normalDamage);
         }
 
+        public override string SpecialDamageType => "radiant";
         public override string SpecialAbilityName => "Divine Smite";
 
         public override int CalculateSpecialDamage(Character target)
@@ -62,7 +70,13 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} delivers a {SpecialAbilityName} to {target.Name} for {specialDamage} damage!");
+            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
+
+            Console.Write($"{Name} delivers a ");
+            WriteColored(SpecialAbilityName, specialColor);
+            Console.Write($" to {target.Name} for ");
+            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
+            Console.WriteLine("!");
             target.TakeDamage(specialDamage);
         }
     }

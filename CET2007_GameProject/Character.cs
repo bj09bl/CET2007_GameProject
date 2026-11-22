@@ -169,5 +169,41 @@ namespace CET2007_GameProject
 
             return details;
         }
+
+        public static void WriteColored(string text, ConsoleColor color)
+        {
+            ConsoleColor oldColor = Console.ForegroundColor;
+            Console.ForegroundColor = color;
+            Console.Write(text);
+            Console.ForegroundColor = oldColor;
+        }
+
+        public virtual string NormalDamageType => "slash";
+        public virtual string SpecialDamageType => "slash";
+
+        public static ConsoleColor GetDamageColor(string damageType)
+        {
+            switch (damageType.ToLower())
+            {
+                case "fire":
+                    return ConsoleColor.DarkYellow;
+                case "ice":
+                    return ConsoleColor.Cyan;
+                case "slash":
+                    return ConsoleColor.White;
+                case "radiant":
+                    return ConsoleColor.Yellow;
+                case "pierce":
+                    return ConsoleColor.White;
+                case "poison":
+                    return ConsoleColor.Green;
+                case "blunt":
+                    return ConsoleColor.DarkGray;
+                case "necrotic":
+                    return ConsoleColor.DarkGreen;
+                default:
+                    return ConsoleColor.Gray;
+            }
+        }
     }
 }

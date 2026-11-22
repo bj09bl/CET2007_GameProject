@@ -19,15 +19,23 @@ namespace CET2007_GameProject
         {
         }
 
+        public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Dagger Slash";
 
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} strikes with a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
+            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
+
+            Console.Write($"{Name} strikes with a ");
+            WriteColored(NormalAttackName, normalColor);
+            Console.Write($" at {target.Name} for ");
+            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
+            Console.WriteLine("!");
             target.TakeDamage(normalDamage);
         }
 
+        public override string SpecialDamageType => "poison";
         public override string SpecialAbilityName => "Sneak attack";
 
         public override int CalculateSpecialDamage(Character target)
@@ -49,7 +57,13 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} executes a {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
+            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
+
+            Console.Write($"{Name} executes a ");
+            WriteColored(SpecialAbilityName, specialColor);
+            Console.Write($" on {target.Name} for ");
+            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
+            Console.WriteLine("!");
             target.TakeDamage(specialDamage);
         }
     }

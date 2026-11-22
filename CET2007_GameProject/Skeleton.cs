@@ -18,15 +18,23 @@ namespace CET2007_GameProject
 
         public override bool ShowExperience => false;
 
+        public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Bone Slash";
 
         public override void PerformNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} slashes with a {NormalAttackName} at {target.Name} for {normalDamage} damage!");
+            ConsoleColor normalColor = GetDamageColor(NormalDamageType);
+
+            Console.Write($"{Name} slashes with a ");
+            WriteColored(NormalAttackName, normalColor);
+            Console.Write($" at {target.Name} for ");
+            WriteColored($"{normalDamage} {NormalDamageType} damage", normalColor);
+            Console.WriteLine("!");
             target.TakeDamage(normalDamage);
         }
 
+        public override string SpecialDamageType => "necrotic";
         public override string SpecialAbilityName => "Shadow Strike";
         public override int CalculateSpecialDamage(Character target)
         {
@@ -44,7 +52,13 @@ namespace CET2007_GameProject
 
             SpecialAbilityUsed = true;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} unleashes a {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
+            ConsoleColor specialColor = GetDamageColor(SpecialDamageType);
+
+            Console.Write($"{Name} unleashes a ");
+            WriteColored(SpecialAbilityName, specialColor);
+            Console.Write($" on {target.Name} for ");
+            WriteColored($"{specialDamage} {SpecialDamageType} damage", specialColor);
+            Console.WriteLine("!");
             target.TakeDamage(specialDamage);
         }
     }
