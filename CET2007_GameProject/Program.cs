@@ -147,9 +147,15 @@ namespace CET2007_GameProject
                         if (confirm == "y")
                         {
                             bool deleted = fileManager.DeleteSavedRoster();
-                            Console.WriteLine(deleted
-                                ? "Saved progress deleted (roster.json removed)."
-                                : "No saved progress file found to delete.");
+                            if (deleted)
+                            {
+                                gameManager.ResetHeroRoster();
+                                Console.WriteLine("Saved progress deleted (roster.json removed) and hero roster reset.");
+                            }
+                            else
+                            {
+                                Console.WriteLine("No saved progress file found to delete.");
+                            }
                         }
                         else
                         {
