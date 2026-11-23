@@ -10,6 +10,8 @@ namespace CET2007_GameProject
     {
         int MaxHealth { get; }
         string HealAbilityName { get; }
+        bool HealUsed { get; }
+        void ResetHeal();
         void Heal(int amount);
     }
 }

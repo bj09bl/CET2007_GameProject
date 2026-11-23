@@ -40,8 +40,7 @@ namespace CET2007_GameProject
                         {
                             Console.WriteLine($"- ID: {character.Id} | {character}");
                         }
-                        Console.WriteLine("\nPress any key to return to menu...");
-                        Console.ReadKey();
+                        PauseForMenu();
                         break;
 
                     case "2":
@@ -50,8 +49,7 @@ namespace CET2007_GameProject
                         {
                             Console.WriteLine($"- ID: {character.Id} | {character}");
                         }
-                        Console.WriteLine("\nPress any key to return to menu...");
-                        Console.ReadKey();
+                        PauseForMenu();
                         break;
 
                     case "3":
@@ -123,8 +121,7 @@ namespace CET2007_GameProject
                     case "4":
                         fileManager.SaveRoster(gameManager.HeroRoster);
                         Console.WriteLine("Hero roster saved to roster.json.");
-                        Console.WriteLine("\nPress any key to return to menu...");
-                        Console.ReadKey();
+                        PauseForMenu();
                         break;
 
                     case "5":
@@ -141,8 +138,7 @@ namespace CET2007_GameProject
                                 Console.WriteLine($"- {item}");
                             }
                         }
-                        Console.WriteLine("\nPress any key to return to menu...");
-                        Console.ReadKey();
+                        PauseForMenu();
                         break;
 
                     case "6":
@@ -159,8 +155,7 @@ namespace CET2007_GameProject
                         {
                             Console.WriteLine("Reset cancelled.");
                         }
-                        Console.WriteLine("\nPress any key to return to menu...");
-                        Console.ReadKey();
+                        PauseForMenu();
                         break;
 
                     case "0":
@@ -174,6 +169,11 @@ namespace CET2007_GameProject
                         break;
                 }
             }
+        }
+        private static void PauseForMenu()
+        {
+            Console.WriteLine("\nPress any key to return to menu...");
+            Console.ReadKey();
         }
     }
 }

@@ -19,6 +19,7 @@ namespace CET2007_GameProject
         }
 
         public string HealAbilityName => "Potion";
+        public bool HealUsed { get; set; } = false;
         public override string NormalDamageType => "ice";
         public override string NormalAttackName => "Magic Missile";
         public override string SpecialDamageType => "fire";
@@ -26,9 +27,21 @@ namespace CET2007_GameProject
 
         public void Heal(int amount)
         {
+            if (HealUsed)
+            {
+                Console.WriteLine($"{Name} has already used {HealAbilityName} this battle!");
+                return;
+            }
+
+            HealUsed = true;
             int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} drinks a {HealAbilityName} and restores {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+        }
+
+        public void ResetHeal()
+        {
+            HealUsed = false;
         }
 
         public override void PerformNormalAttack(Character target)

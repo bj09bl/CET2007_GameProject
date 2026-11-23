@@ -19,13 +19,26 @@ namespace CET2007_GameProject
         }
 
         public string HealAbilityName => "Bandage Wounds";
+        public bool HealUsed { get; set; } = false;
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Sword Slash";
         public override string SpecialDamageType => "radiant";
         public override string SpecialAbilityName => "Divine Smite";
 
+        public void ResetHeal()
+        {
+            HealUsed = false;
+        }
+
         public void Heal(int amount)
         {
+            if (HealUsed)
+            {
+                Console.WriteLine($"{Name} has already used {HealAbilityName} this battle!");
+                return;
+            }
+
+            HealUsed = true;
             int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");

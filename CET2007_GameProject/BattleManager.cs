@@ -17,6 +17,10 @@ namespace CET2007_GameProject
         public void StartBattle(Character player, Character enemy)
         {
             player.ResetSpecialAbility();
+            if (player is IHealable startHealer)
+            {
+                startHealer.ResetHeal();
+            }
             enemy.ResetSpecialAbility();
             enemy.Health = enemy.MaxHealth;
 
@@ -29,6 +33,7 @@ namespace CET2007_GameProject
             {
                 int normalDamage = player.CalculateNormalDamage(enemy);
                 int specialDamage = player.CalculateSpecialDamage(enemy);
+                int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
                 string specialUses = player.SpecialAbilityUsed ? "(0/1)" : "(1/1)";
 
                 Console.WriteLine("\n--------------------------------------------------------------------");
@@ -37,40 +42,14 @@ namespace CET2007_GameProject
                 Console.WriteLine("--------------------------------------------------------------------");
                 Console.WriteLine("Choose your action:");
 
-                string normalNamePadded = player.NormalAttackName.PadRight(15);
-                string specialNamePadded = player.SpecialAbilityName.PadRight(15);
-
-                string normalDmgText = $"{normalDamage} dmg".PadRight(8);
-                string specialDmgText = $"{specialDamage} dmg".PadRight(8);
-
-                string normalTypeText = $"[{player.NormalDamageType,-7}]";
-                string specialTypeText = $"[{player.SpecialDamageType,-7}]";
-
-                ConsoleColor normalColor = Character.GetDamageColor(player.NormalDamageType);
-                ConsoleColor specialColor = Character.GetDamageColor(player.SpecialDamageType);
-
-                // 1) Normal Attack
-                Console.Write("1) ");
-                Character.WriteColored(normalNamePadded, normalColor);
-                Console.Write(" | ");
-                Character.WriteColored(normalDmgText, ConsoleColor.Red);
-                Console.Write(" | ");
-                Character.WriteColored(normalTypeText, normalColor);
-                Console.WriteLine(" | (unlimited)");
-
-                // 2) Special Ability
-                Console.Write("2) ");
-                Character.WriteColored(specialNamePadded, specialColor);
-                Console.Write(" | ");
-                Character.WriteColored(specialDmgText, ConsoleColor.Red);
-                Console.Write(" | ");
-                Character.WriteColored(specialTypeText, specialColor);
-                Console.WriteLine($" | {specialUses}");
+                PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
+                PrintActionRow(2, player.SpecialAbilityName, specialDamage, player.SpecialDamageType, specialUses);
 
                 // Only displays if the character implements IHealable
                 if (player is IHealable healer)
                 {
-                    Console.WriteLine($"3) {healer.HealAbilityName} (+20 hp)");
+                    string healUses = healer.HealUsed ? "(0/1)" : "(1/1)";
+                    PrintHealRow(3, healer.HealAbilityName, healAmount, healUses);
                     Console.WriteLine("4) Quit Battle");
                 }
                 else
@@ -106,8 +85,15 @@ namespace CET2007_GameProject
                     case "3":
                         if (player is IHealable activeHealer)
                         {
-                            activeHealer.Heal(20);
-                            Logger.GetInstance().Log($"{player.Name} used {activeHealer.HealAbilityName} and healed for 20 HP (Current HP: {player.Health})");
+                            if (activeHealer.HealUsed)
+                            {
+                                Console.WriteLine($"{player.Name} has already used {activeHealer.HealAbilityName} this battle! Choose another action.");
+                                continue;
+                            }
+
+                            healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
+                            activeHealer.Heal(healAmount);
+                            Logger.GetInstance().Log($"{player.Name} used {activeHealer.HealAbilityName} and healed for {healAmount} HP (Current HP: {player.Health}/{player.MaxHealth})");
                         }
                         else
                         {
@@ -176,6 +162,46 @@ namespace CET2007_GameProject
                 player.Health = player.MaxHealth;
                 Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
             }
+        }
+
+        private static void PrintActionRow(
+            int optionNumber,
+            string abilityName,
+            int damage,
+            string damageType,
+            string usesText)
+        {
+            string namePadded = abilityName.PadRight(15);
+            string dmgText = $"{damage} dmg".PadRight(8);
+            string typeText = $"[{damageType,-7}]";
+            ConsoleColor color = Character.GetDamageColor(damageType);
+
+            Console.Write($"{optionNumber}) ");
+            Character.WriteColored(namePadded, color);
+            Console.Write(" | ");
+            Character.WriteColored(dmgText, ConsoleColor.Red);
+            Console.Write(" | ");
+            Character.WriteColored(typeText, color);
+            Console.WriteLine($" | {usesText}");
+        }
+
+        private static void PrintHealRow(
+            int optionNumber,
+            string abilityName,
+            int healAmount,
+            string usesText)
+        {
+            string namePadded = abilityName.PadRight(15);
+            string healText = $"+{healAmount} hp".PadRight(8);
+            string tagText = $"[{"heal",-7}]";
+
+            Console.Write($"{optionNumber}) ");
+            Character.WriteColored(namePadded, ConsoleColor.Green);
+            Console.Write(" | ");
+            Character.WriteColored(healText, ConsoleColor.Green);
+            Console.Write(" | ");
+            Character.WriteColored(tagText, ConsoleColor.Green);
+            Console.WriteLine($" | {usesText}");
         }
     }
 }
