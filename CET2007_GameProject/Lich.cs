@@ -1,0 +1,44 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CET2007_GameProject
+{
+    /// <summary>
+    /// Level 5 spellcaster enemy combining necrotic and lightning attacks.
+    /// </summary>
+    internal class Lich : Character
+    {
+        public Lich(int id, string name = "Undead Sorceror") : base(id, name, health: 120, attackPower: 19, defencePower: 10)
+        {
+            Level = 5;
+        }
+
+        public override bool ShowExperience => false;
+        public override string NormalDamageType => "necrotic";
+        public override string NormalAttackName => "Ray of Sickness";
+        public override string SpecialDamageType => "lightning";
+        public override string SpecialAbilityName => "Lightning Bolt";
+
+        public override void PerformNormalAttack(Character target)
+        {
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} casts a ", NormalAttackName, " at", target, damage, NormalDamageType);
+        }
+
+        public override int CalculateSpecialDamage(Character target)
+        {
+            int damage = (AttackPower + 11) - target.DefencePower;
+            return damage < 1 ? 1 : damage;
+        }
+
+        public override void UseSpecialAbility(Character target)
+        {
+            SpecialAbilityUsed = true;
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} calls down a ", SpecialAbilityName, " on", target, damage, SpecialDamageType);
+        }
+    }
+}

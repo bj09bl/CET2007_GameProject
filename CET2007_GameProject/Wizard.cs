@@ -20,7 +20,7 @@ namespace CET2007_GameProject
 
         public string HealAbilityName => "Potion";
         public bool HealUsed { get; set; } = false;
-        public override string NormalDamageType => "ice";
+        public override string NormalDamageType => "force";
         public override string NormalAttackName => "Magic Missile";
         public override string SpecialDamageType => "fire";
         public override string SpecialAbilityName => "Fireball";

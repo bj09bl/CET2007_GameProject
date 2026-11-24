@@ -1,0 +1,45 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+
+namespace CET2007_GameProject
+{
+    internal class Demon : Character
+    {
+        /// <summary>
+        /// Level 5 fiendish knight wielding fire and radiant abilities.
+        /// </summary>
+        public Demon(int id, string name = "Demon Knight") : base(id, name, health: 130, attackPower: 21, defencePower: 12)
+        {
+            Level = 5;
+        }
+
+        public override bool ShowExperience => false;
+        public override string NormalDamageType => "fire";
+        public override string NormalAttackName => "Flame Blade";
+        public override string SpecialDamageType => "radiant";
+        public override string SpecialAbilityName => "Sun Beam";
+
+        public override void PerformNormalAttack(Character target)
+        {
+            int damage = CalculateNormalDamage(target);
+            ExecuteColoredAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
+        }
+
+        public override int CalculateSpecialDamage(Character target)
+        {
+            int damage = (AttackPower + 12) - target.DefencePower;
+            return damage < 1 ? 1 : damage;
+        }
+
+        public override void UseSpecialAbility(Character target)
+        {
+            SpecialAbilityUsed = true;
+            int damage = CalculateSpecialDamage(target);
+            ExecuteColoredAttack($"{Name} channels a ", SpecialAbilityName, " onto", target, damage, SpecialDamageType);
+        }
+    }
+}

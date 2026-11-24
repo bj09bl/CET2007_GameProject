@@ -14,7 +14,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Initializes a new instance of the Paladin class with unique stats.
         /// </summary>
-        public Paladin(int id, string name) : base(id, name, health: 65, attackPower: 13, defencePower: 9)
+        public Paladin(int id, string name) : base(id, name, health: 60, attackPower: 13, defencePower: 8)
         {
         }
 

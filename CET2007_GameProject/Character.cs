@@ -25,7 +25,7 @@ namespace CET2007_GameProject
         public int Experience { get; set; } = 0;
 
         // Gets or sets the experience points required to reach the next level
-        public int ExperienceToNextLevel { get; set; } = 60;
+        public int ExperienceToNextLevel { get; set; } = 75;
 
         // Controls whether XP progress is shown when formatting this character
         public virtual bool ShowExperience => true;
@@ -133,13 +133,13 @@ namespace CET2007_GameProject
         public virtual void LevelUp()
         {
             Level++;
-            MaxHealth += 15;
+            MaxHealth += 10;
             Health = MaxHealth;
-            AttackPower += 3;
-            DefencePower += 2;
-            ExperienceToNextLevel += 30;
+            AttackPower += 2;
+            DefencePower += 1;
+            ExperienceToNextLevel += 10;
 
-            Console.WriteLine($"*** {Name} reached Level {Level}! (+15 Max HP, +3 ATK, +2 DEF) ***");
+            Console.WriteLine($"*** {Name} reached Level {Level}! (+10 Max HP, +2 ATK, +1 DEF) ***");
         }
 
         /// <summary>
@@ -191,16 +191,20 @@ namespace CET2007_GameProject
                     return ConsoleColor.Cyan;
                 case "slash":
                     return ConsoleColor.White;
-                case "radiant":
-                    return ConsoleColor.Yellow;
                 case "pierce":
-                    return ConsoleColor.White;
-                case "poison":
-                    return ConsoleColor.Green;
+                    return ConsoleColor.DarkRed;
                 case "blunt":
                     return ConsoleColor.DarkGray;
                 case "necrotic":
                     return ConsoleColor.DarkGreen;
+                case "radiant":
+                    return ConsoleColor.Yellow;
+                case "poison":
+                    return ConsoleColor.Green;
+                case "force":
+                    return ConsoleColor.Magenta;
+                    case "lightning":
+                    return ConsoleColor.Blue;
                 default:
                     return ConsoleColor.Gray;
             }

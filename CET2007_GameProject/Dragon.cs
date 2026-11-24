@@ -7,13 +7,13 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Level 5 boss enemy with high health, high defense, and heavy breath damage.
+    /// Level 7 boss enemy with high stats, blunt tail attacks, and fire breath.
     /// </summary>
     internal class Dragon : Character
     {
-        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 135, attackPower: 20, defencePower: 9)
+        public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 180, attackPower: 23, defencePower: 14)
         {
-            Level = 5;
+            Level = 7;
         }
 
         public override bool ShowExperience => false;
@@ -30,7 +30,7 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 12) - target.DefencePower;
+            int damage = (AttackPower + 14) - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 

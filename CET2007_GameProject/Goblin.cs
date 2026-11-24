@@ -11,21 +11,21 @@ namespace CET2007_GameProject
     /// </summary>
     internal class Goblin : Character
     {
-        public Goblin(int id, string name = "Goblin Brute") : base(id, name, health: 60, attackPower: 14, defencePower: 5)
+        public Goblin(int id, string name = "Goblin Scout") : base(id, name, health: 55, attackPower: 14, defencePower: 5)
         {
             Level = 1;
         }
 
         public override bool ShowExperience => false;
-        public override string NormalDamageType => "blunt";
-        public override string NormalAttackName => "Club Smash";
-        public override string SpecialDamageType => "slash";
-        public override string SpecialAbilityName => "Frenzied Attack";
+        public override string NormalDamageType => "slash";
+        public override string NormalAttackName => "Frenzied Attack";
+        public override string SpecialDamageType => "poison";
+        public override string SpecialAbilityName => "Acid Arrow";
 
         public override void PerformNormalAttack(Character target)
         {
             int damage = CalculateNormalDamage(target);
-            ExecuteColoredAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
+            ExecuteColoredAttack($"{Name} unleashes a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
 
         public override int CalculateSpecialDamage(Character target)
@@ -38,7 +38,7 @@ namespace CET2007_GameProject
         {
             SpecialAbilityUsed = true;
             int damage = CalculateSpecialDamage(target);
-            ExecuteColoredAttack($"{Name} performs a ", SpecialAbilityName, " on", target, damage, SpecialDamageType);
+            ExecuteColoredAttack($"{Name} fires a ", SpecialAbilityName, " on", target, damage, SpecialDamageType);
         }
     }
 }
