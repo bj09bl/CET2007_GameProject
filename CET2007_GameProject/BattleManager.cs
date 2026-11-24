@@ -37,10 +37,10 @@ namespace CET2007_GameProject
                 string specialUses = player.IsSpecialOnCooldown
                 ? $"(CD: {player.SpecialCooldownRemaining}t)" : "(Ready)";
 
-                Console.WriteLine("\n--------------------------------------------------------------------");
+                Console.WriteLine("\n-----------------------------------------------------------------------");
                 Console.WriteLine(player);
                 Console.WriteLine(enemy);
-                Console.WriteLine("--------------------------------------------------------------------");
+                Console.WriteLine("-----------------------------------------------------------------------");
                 Console.WriteLine("Choose your action:");
 
                 PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");

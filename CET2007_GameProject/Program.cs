@@ -38,7 +38,7 @@ namespace CET2007_GameProject
                         Console.WriteLine("=== CHARACTER ROSTER ===");
                         foreach (var character in gameManager.HeroRoster)
                         {
-                            Console.WriteLine($"- ID: {character.Id} | {character}");
+                            Console.WriteLine($"- ID: {character.Id,3} | {character}");
                         }
                         PauseForMenu();
                         break;
@@ -47,7 +47,7 @@ namespace CET2007_GameProject
                         Console.WriteLine("=== ENEMY ROSTER ===");
                         foreach (var character in gameManager.EnemyRoster)
                         {
-                            Console.WriteLine($"- ID: {character.Id} | {character}");
+                            Console.WriteLine($"- ID: {character.Id,3} | {character}");
                         }
                         PauseForMenu();
                         break;
@@ -59,9 +59,9 @@ namespace CET2007_GameProject
                             Console.WriteLine("Choose your hero:");
                             for (int i = 0; i < gameManager.HeroRoster.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}) {gameManager.HeroRoster[i].Name} (Lv.{gameManager.HeroRoster[i].Level})");
+                                Character hero = gameManager.HeroRoster[i];
+                                Console.WriteLine($"{i + 1}) {hero.Name,-16} (Lv.{hero.Level})");
                             }
-                            Console.Write("Enter hero number: ");
 
                             if (!int.TryParse(Console.ReadLine(), out int heroIndex))
                             {
@@ -79,7 +79,8 @@ namespace CET2007_GameProject
                             Console.WriteLine("\nChoose your opponent:");
                             for (int i = 0; i < gameManager.EnemyRoster.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}) {gameManager.EnemyRoster[i].Name} (Lv.{gameManager.EnemyRoster[i].Level})");
+                                Character enemy = gameManager.EnemyRoster[i];
+                                Console.WriteLine($"{i + 1,2}) {enemy.Name,-18} (Lv.{enemy.Level})");
                             }
                             Console.Write("Enter enemy number: ");
 

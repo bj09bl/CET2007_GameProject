@@ -159,10 +159,12 @@ namespace CET2007_GameProject
         public override string ToString()
         {
             string title = $"Lv.{Level} {Name}";
-            string stats = $"HP: {Health}/{MaxHealth} | Atk: {AttackPower} | Def: {DefencePower}";
-            string xpText = ShowExperience ? $" | XP: {Experience}/{ExperienceToNextLevel}" : "";
+            string hpText = $"HP: {Health,3}/{MaxHealth,-3}";
+            string atkText = $"Atk: {AttackPower,2}";
+            string defText = $"Def: {DefencePower,2}";
+            string xpText = ShowExperience ? $" | XP: {Experience,3}/{ExperienceToNextLevel,-3}" : "";
 
-            return $"{title,-20} | {stats}{xpText}";
+            return $"{title,-24} | {hpText} | {atkText} | {defText}{xpText}";
         }
 
         /// <summary>
