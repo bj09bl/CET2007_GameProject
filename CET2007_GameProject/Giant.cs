@@ -31,8 +31,17 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 11) - target.DefencePower;
-            return damage < 1 ? 1 : damage;
+            int specialDamage = (int)Math.Round(AttackPower * 1.55);
+            int damage = specialDamage - target.DefencePower;
+
+            if (damage < 1)
+            {
+                return 1;
+            }
+            else
+            {
+                return damage;
+            }
         }
 
         public override void UseSpecialAbility(Character target)

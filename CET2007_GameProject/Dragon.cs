@@ -17,8 +17,8 @@ namespace CET2007_GameProject
         }
 
         public override bool ShowExperience => false;
-        public override string NormalDamageType => "blunt";
-        public override string NormalAttackName => "Tail Whip";
+        public override string NormalDamageType => "pierce";
+        public override string NormalAttackName => "Jagged Bite";
         public override string SpecialDamageType => "fire";
         public override string SpecialAbilityName => "Dragon Breath";
 
@@ -30,8 +30,17 @@ namespace CET2007_GameProject
 
         public override int CalculateSpecialDamage(Character target)
         {
-            int damage = (AttackPower + 14) - target.DefencePower;
-            return damage < 1 ? 1 : damage;
+            int specialDamage = (int)Math.Round(AttackPower * 1.7);
+            int damage = specialDamage - target.DefencePower;
+
+            if (damage < 1)
+            {
+                return 1;
+            }
+            else
+            {
+                return damage;
+            }
         }
 
         public override void UseSpecialAbility(Character target)
