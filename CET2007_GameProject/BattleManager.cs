@@ -34,7 +34,8 @@ namespace CET2007_GameProject
                 int normalDamage = player.CalculateNormalDamage(enemy);
                 int specialDamage = player.CalculateSpecialDamage(enemy);
                 int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
-                string specialUses = player.SpecialAbilityUsed ? "(0/1)" : "(1/1)";
+                string specialUses = player.IsSpecialOnCooldown
+                ? $"(CD: {player.SpecialCooldownRemaining}t)" : "(Ready)";
 
                 Console.WriteLine("\n--------------------------------------------------------------------");
                 Console.WriteLine(player);
@@ -71,9 +72,9 @@ namespace CET2007_GameProject
                         break;
 
                     case "2":
-                        if (player.SpecialAbilityUsed)
+                        if (player.IsSpecialOnCooldown)
                         {
-                            Console.WriteLine($"{player.Name} has already used {player.SpecialAbilityName} this battle! Choose another action.");
+                            Console.WriteLine($"{player.Name}'s {player.SpecialAbilityName} is on cooldown ({player.SpecialCooldownRemaining} turn(s) left)! Choose another action.");
                             continue;
                         }
 
@@ -131,7 +132,7 @@ namespace CET2007_GameProject
 
                 // Enemy's turn to attack
                 Console.WriteLine($"\n[Enemy Turn]");
-                if (!enemy.SpecialAbilityUsed)
+                if (!enemy.IsSpecialOnCooldown)
                 {
                     enemy.UseSpecialAbility(player);
                     Logger.GetInstance().Log($"{enemy.Name} used {enemy.SpecialAbilityName} on {player.Name} (Player HP: {player.Health})");
@@ -149,6 +150,9 @@ namespace CET2007_GameProject
                     Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
                     break;
                 }
+                // Tick cooldowns once per completed round
+                player.TickSpecialCooldown();
+                enemy.TickSpecialCooldown();
             }
 
             // Award XP after the battle loop ends if the hero won

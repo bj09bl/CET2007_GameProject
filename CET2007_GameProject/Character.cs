@@ -30,8 +30,25 @@ namespace CET2007_GameProject
         // Controls whether XP progress is shown when formatting this character
         public virtual bool ShowExperience => true;
 
-        // Tracks whether the special ability has been used in the current battle
-        public bool SpecialAbilityUsed { get; set; } = false;
+        // Tracks remaining turns before the special ability can be used again (0 = ready)
+        public int SpecialCooldownRemaining { get; set; } = 0;
+
+        // Helper so menus and battle checks stay readable
+        public bool IsSpecialOnCooldown => SpecialCooldownRemaining > 0;
+
+        // Resets at the start of a fight
+        public virtual void ResetSpecialAbility()
+        {
+            SpecialCooldownRemaining = 0;
+        }
+
+        public virtual void TickSpecialCooldown()
+        {
+            if (SpecialCooldownRemaining > 0)
+            {
+                SpecialCooldownRemaining--;
+            }
+        }
 
         // returns true as long as Health is above 0
         public bool IsAlive => Health > 0;
@@ -47,12 +64,6 @@ namespace CET2007_GameProject
             MaxHealth = health;
             AttackPower = attackPower;
             DefencePower = defencePower;
-        }
-
-        // Resets at the start of a fight
-        public virtual void ResetSpecialAbility()
-        {
-            SpecialAbilityUsed = false;
         }
 
         /// <summary>
@@ -98,13 +109,13 @@ namespace CET2007_GameProject
         /// </summary>
         public virtual void UseSpecialAbility(Character target)
         {
-            if (SpecialAbilityUsed)
+            if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
+                Console.WriteLine($"{Name} cannot use {SpecialAbilityName} yet ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
-            SpecialAbilityUsed = true;
+            SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
             Console.WriteLine($"{Name} uses {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
             target.TakeDamage(specialDamage);

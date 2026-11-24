@@ -70,13 +70,13 @@ namespace CET2007_GameProject
         /// </summary>
         public override void UseSpecialAbility(Character target)
         {
-            if (SpecialAbilityUsed)
+            if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name} has already used {SpecialAbilityName} this battle!");
+                Console.WriteLine($"{Name}'s {SpecialAbilityName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
-            SpecialAbilityUsed = true;
+            SpecialCooldownRemaining = 3;
             int damage = CalculateSpecialDamage(target);
             ExecuteColoredAttack($"{Name} hurls a ", SpecialAbilityName, " at", target, damage, SpecialDamageType);
         }
