@@ -86,12 +86,14 @@ namespace CET2007_GameProject
             return damage < 1 ? 1 : damage;
         }
 
+        public virtual string NormalAttackPrefix => $"{Name} attacks with ";
+        public virtual string NormalAttackPreposition => " at";
+
         /// <summary>Executes a normal attack against a target character.</summary>
         public virtual void UseNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            Console.WriteLine($"{Name} attacks {target.Name} for {normalDamage} damage.");
-            target.TakeDamage(normalDamage);
+            ApplyColorToAttack(NormalAttackPrefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
         }
 
         /// <summary>Gets the name of the character's unique special attack.</summary>
@@ -108,6 +110,9 @@ namespace CET2007_GameProject
             return damage < 1 ? 1 : damage;
         }
 
+        public virtual string SpecialAttackPrefix => $"{Name} uses ";
+        public virtual string SpecialAttackPreposition => " on";
+
         /// <summary>
         /// Executes a special attack against a target character.
         /// </summary>
@@ -115,14 +120,13 @@ namespace CET2007_GameProject
         {
             if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name} cannot use {SpecialAttackName} yet ({SpecialCooldownRemaining} turn(s) remaining)!");
+                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
             SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} uses {SpecialAttackName} on {target.Name} for {specialDamage} damage!");
-            target.TakeDamage(specialDamage);
+            ApplyColorToAttack(SpecialAttackPrefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
         }
 
         /// <summary>

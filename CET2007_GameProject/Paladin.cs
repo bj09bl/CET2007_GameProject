@@ -22,8 +22,12 @@ namespace CET2007_GameProject
         public bool HealUsed { get; set; } = false;
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Sword Slash";
+        public override string NormalAttackPrefix => $"{Name} swings a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "radiant";
         public override string SpecialAttackName => "Divine Smite";
+        public override string SpecialAttackPrefix => $"{Name} delivers a ";
+        public override string SpecialAttackPreposition => " to";
         public override double SpecialDamageMultiplier => 1.5;
 
         public void ResetHeal()
@@ -43,28 +47,6 @@ namespace CET2007_GameProject
             int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
-        }
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        /// <summary>
-        /// Paladin special ability: attacks the target and deals additional damage.
-        /// </summary>
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} delivers a ", SpecialAttackName, " to", target, damage, SpecialDamageType);
         }
     }
 }

@@ -19,27 +19,12 @@ namespace CET2007_GameProject
         public override bool ShowExperience => false;
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Bone Slash";
+        public override string NormalAttackPrefix => $"{Name} slashes with a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "necrotic";
         public override string SpecialAttackName => "Shadow Strike";
+        public override string SpecialAttackPrefix => $"{Name} unleashes a ";
+        public override string SpecialAttackPreposition => " on";
         public override double SpecialDamageMultiplier => 1.4;
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} slashes with a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} unleashes a ", SpecialAttackName, " on", target, damage, SpecialDamageType);
-        }
     }
 }

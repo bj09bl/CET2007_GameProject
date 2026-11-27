@@ -19,27 +19,12 @@ namespace CET2007_GameProject
         public override bool ShowExperience => false;
         public override string NormalDamageType => "necrotic";
         public override string NormalAttackName => "Ray of Sickness";
+        public override string NormalAttackPrefix => $"{Name} casts a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "lightning";
         public override string SpecialAttackName => "Lightning Bolt";
+        public override string SpecialAttackPrefix => $"{Name} calls down a ";
+        public override string SpecialAttackPreposition => " on";
         public override double SpecialDamageMultiplier => 1.7;
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} casts a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} calls down a ", SpecialAttackName, " on", target, damage, SpecialDamageType);
-        }
     }
 }

@@ -19,27 +19,12 @@ namespace CET2007_GameProject
         public override bool ShowExperience => false;
         public override string NormalDamageType => "poison";
         public override string NormalAttackName => "Venomous Bite";
+        public override string NormalAttackPrefix => $"{Name} strikes with a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "poison";
         public override string SpecialAttackName => "Poison Spit";
+        public override string SpecialAttackPrefix => $"{Name} launches ";
+        public override string SpecialAttackPreposition => " at";
         public override double SpecialDamageMultiplier => 1.5;
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} strikes with a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} launches ", SpecialAttackName, " at", target, damage, SpecialDamageType);
-        }
     }
 }

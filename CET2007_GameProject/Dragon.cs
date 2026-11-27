@@ -19,27 +19,12 @@ namespace CET2007_GameProject
         public override bool ShowExperience => false;
         public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Jagged Bite";
+        public override string NormalAttackPrefix => $"{Name} lashes out with a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "fire";
         public override string SpecialAttackName => "Dragon Breath";
+        public override string SpecialAttackPrefix => $"{Name} unleashes its ";
+        public override string SpecialAttackPreposition => " aimed at";
         public override double SpecialDamageMultiplier => 1.7;
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} lashes out with a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} unleashes its ", SpecialAttackName, " aimed at", target, damage, SpecialDamageType);
-        }
     }
 }

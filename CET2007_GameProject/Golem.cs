@@ -19,27 +19,12 @@ namespace CET2007_GameProject
         public override bool ShowExperience => false;
         public override string NormalDamageType => "ice";
         public override string NormalAttackName => "Frost Fist";
+        public override string NormalAttackPrefix => $"{Name} slams a ";
+        public override string NormalAttackPreposition => " into";
         public override string SpecialDamageType => "ice";
         public override string SpecialAttackName => "Ice Storm";
+        public override string SpecialAttackPrefix => $"{Name} summons an ";
+        public override string SpecialAttackPreposition => " over";
         public override double SpecialDamageMultiplier => 1.5;
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} slams a ", NormalAttackName, " into", target, damage, NormalDamageType);
-        }
-
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} summons an ", SpecialAttackName, " over", target, damage, SpecialDamageType);
-        }
     }
 }

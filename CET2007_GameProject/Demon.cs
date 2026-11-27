@@ -20,27 +20,12 @@ namespace CET2007_GameProject
         public override bool ShowExperience => false;
         public override string NormalDamageType => "fire";
         public override string NormalAttackName => "Flame Blade";
+        public override string NormalAttackPrefix => $"{Name} swings a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "radiant";
         public override string SpecialAttackName => "Sun Beam";
+        public override string SpecialAttackPrefix => $"{Name} channels a ";
+        public override string SpecialAttackPreposition => " onto";
         public override double SpecialDamageMultiplier => 1.65;
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} channels a ", SpecialAttackName, " onto", target, damage, SpecialDamageType);
-        }
     }
 }

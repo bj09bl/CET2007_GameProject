@@ -22,8 +22,12 @@ namespace CET2007_GameProject
         public bool HealUsed { get; set; } = false;
         public override string NormalDamageType => "force";
         public override string NormalAttackName => "Magic Missile";
+        public override string NormalAttackPrefix => $"{Name} casts a ";
+        public override string NormalAttackPreposition => " at";
         public override string SpecialDamageType => "fire";
         public override string SpecialAttackName => "Fireball";
+        public override string SpecialAttackPrefix => $"{Name} hurls a ";
+        public override string SpecialAttackPreposition => " at";
         public override double SpecialDamageMultiplier => 1.75;
 
         public void Heal(int amount)
@@ -43,28 +47,6 @@ namespace CET2007_GameProject
         public void ResetHeal()
         {
             HealUsed = false;
-        }
-
-        public override void UseNormalAttack(Character target)
-        {
-            int damage = CalculateNormalDamage(target);
-            ApplyColorToAttack($"{Name} casts a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        /// <summary>
-        /// Wizard special ability: casts a fireball spell at the target.
-        /// </summary>
-        public override void UseSpecialAttack(Character target)
-        {
-            if (IsSpecialOnCooldown)
-            {
-                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
-                return;
-            }
-
-            SpecialCooldownRemaining = 3;
-            int damage = CalculateSpecialDamage(target);
-            ApplyColorToAttack($"{Name} hurls a ", SpecialAttackName, " at", target, damage, SpecialDamageType);
         }
     }
 }
