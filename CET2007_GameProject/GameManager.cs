@@ -82,5 +82,33 @@ namespace CET2007_GameProject
                 }
             }
         }
+
+        /// <summary>
+        /// Sorts a list of characters in ascending order by attack power using bubble sort.
+        /// </summary>
+        public void BubbleSortByAttackPower(List<Character> list)
+        {
+            if (list == null || list.Count < 2)
+                return;
+
+            for (int i = 0; i < list.Count - 1; i++)
+            {
+                bool swapped = false;
+
+                for (int j = 0; j < list.Count - i - 1; j++)
+                {
+                    if (list[j].AttackPower > list[j + 1].AttackPower)
+                    {
+                        Character temp = list[j];
+                        list[j] = list[j + 1];
+                        list[j + 1] = temp;
+                        swapped = true;
+                    }
+                }
+
+                if (!swapped)
+                    break;
+            }
+        }
     }
 }

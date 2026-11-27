@@ -49,6 +49,20 @@ namespace CET2007_GameProject
                         {
                             Console.WriteLine($"- ID: {character.Id,3} | {character}");
                         }
+
+                        Console.Write("\nSort enemies by Attack Power? (y/n): ");
+                        string sortChoice = Console.ReadLine();
+                        if (string.Equals(sortChoice, "y", StringComparison.OrdinalIgnoreCase))
+                        {
+                            gameManager.BubbleSortByAttackPower(gameManager.EnemyRoster);
+
+                            Console.WriteLine("\n=== ENEMY ROSTER (SORTED BY ATK) ===");
+                            foreach (var character in gameManager.EnemyRoster)
+                            {
+                                Console.WriteLine($"- ID: {character.Id,3} | {character}");
+                            }
+                        }
+
                         PauseForMenu();
                         break;
 
