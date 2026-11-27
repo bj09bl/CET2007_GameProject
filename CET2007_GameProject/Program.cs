@@ -50,13 +50,36 @@ namespace CET2007_GameProject
                             Console.WriteLine($"- ID: {character.Id,3} | {character}");
                         }
 
-                        Console.Write("\nSort enemies by Attack Power? (y/n): ");
+                        Console.WriteLine("\nSort enemies by:");
+                        Console.WriteLine("1) Attack Power");
+                        Console.WriteLine("2) Total HP");
+                        Console.WriteLine("3) Defence Power");
+                        Console.WriteLine("0) Don't sort");
+                        Console.Write("Choose an option: ");
                         string sortChoice = Console.ReadLine();
-                        if (string.Equals(sortChoice, "y", StringComparison.OrdinalIgnoreCase))
+
+                        if (sortChoice == "1")
                         {
                             gameManager.BubbleSortByAttackPower(gameManager.EnemyRoster);
-
                             Console.WriteLine("\n=== ENEMY ROSTER (SORTED BY ATK) ===");
+                            foreach (var character in gameManager.EnemyRoster)
+                            {
+                                Console.WriteLine($"- ID: {character.Id,3} | {character}");
+                            }
+                        }
+                        else if (sortChoice == "2")
+                        {
+                            gameManager.BubbleSortByMaxHealth(gameManager.EnemyRoster);
+                            Console.WriteLine("\n=== ENEMY ROSTER (SORTED BY MAX HP) ===");
+                            foreach (var character in gameManager.EnemyRoster)
+                            {
+                                Console.WriteLine($"- ID: {character.Id,3} | {character}");
+                            }
+                        }
+                        else if (sortChoice == "3")
+                        {
+                            gameManager.BubbleSortByDefencePower(gameManager.EnemyRoster);
+                            Console.WriteLine("\n=== ENEMY ROSTER (SORTED BY DEF) ===");
                             foreach (var character in gameManager.EnemyRoster)
                             {
                                 Console.WriteLine($"- ID: {character.Id,3} | {character}");

@@ -216,7 +216,7 @@ namespace CET2007_GameProject
                     return ConsoleColor.Green;
                 case "force":
                     return ConsoleColor.Magenta;
-                    case "lightning":
+                case "lightning":
                     return ConsoleColor.Blue;
                 default:
                     return ConsoleColor.Gray;
