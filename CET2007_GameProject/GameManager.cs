@@ -168,6 +168,34 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
+        /// Sorts a list of characters alphabetically by name using bubble sort.
+        /// </summary>
+        public void BubbleSortByName(List<Character> list)
+        {
+            if (list == null || list.Count < 2)
+                return;
+
+            for (int i = 0; i < list.Count - 1; i++)
+            {
+                bool swapped = false;
+
+                for (int j = 0; j < list.Count - i - 1; j++)
+                {
+                    if (string.Compare(list[j].Name, list[j + 1].Name, StringComparison.OrdinalIgnoreCase) > 0)
+                    {
+                        Character temp = list[j];
+                        list[j] = list[j + 1];
+                        list[j + 1] = temp;
+                        swapped = true;
+                    }
+                }
+
+                if (!swapped)
+                    break;
+            }
+        }
+
+        /// <summary>
         /// Finds the index of a character in the list by ID using a linear search, or returns -1 if not found.
         /// </summary>
         public int LinearSearchById(List<Character> list, int id)
@@ -292,6 +320,7 @@ namespace CET2007_GameProject
                     Console.WriteLine("1) Attack Power");
                     Console.WriteLine("2) Total HP");
                     Console.WriteLine("3) Defence Power");
+                    Console.WriteLine("4) Name");
                     Console.WriteLine("0) Cancel");
                     Console.Write("Choose an option: ");
                     string sortChoice = (Console.ReadLine() ?? "").Trim();
@@ -307,6 +336,15 @@ namespace CET2007_GameProject
                     else if (sortChoice == "3")
                     {
                         BubbleSortByDefencePower(roster);
+                    }
+                    else if (sortChoice == "4")
+                    {
+                        BubbleSortByName(roster);
+                    }
+                    else if (sortChoice != "0" && sortChoice != "")
+                    {
+                        Console.WriteLine("Invalid sort option. Press any key to try again...");
+                        Console.ReadKey();
                     }
                 }
                 else
