@@ -9,14 +9,12 @@ namespace CET2007_GameProject
 {
     internal class Demon : Character
     {
-        /// <summary>
-        /// Level 5 fiendish knight wielding fire and radiant abilities.
-        /// </summary>
         public Demon(int id, string name = "Demon Knight") : base(id, name, health: 130, attackPower: 21, defencePower: 12)
         {
             Level = 5;
         }
 
+        public override string Description => "Level 5 fiendish knight wielding fire and radiant abilities.";
         public override bool ShowExperience => false;
         public override string NormalDamageType => "fire";
         public override string NormalAttackName => "Flame Blade";

@@ -7,9 +7,6 @@ using System.Xml.Linq;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// Level 5 giant enemy using blunt stomps and piercing charges.
-    /// </summary>
     internal class Giant : Character
     {
         public Giant(int id, string name = "Hill Giant") : base(id, name, health: 125, attackPower: 20, defencePower: 11)
@@ -17,6 +14,7 @@ namespace CET2007_GameProject
             Level = 5;
         }
 
+        public override string Description => "Level 5 giant enemy using blunt stomps and piercing charges.";
         public override bool ShowExperience => false;
         public override string NormalDamageType => "blunt";
         public override string NormalAttackName => "Earthquake Stomp";

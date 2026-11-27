@@ -7,18 +7,13 @@ using System.Xml.Linq;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// a Rogue character with high attack power and low defence power.
-    /// </summary>
     internal class Rogue : Character
     {
-        /// <summary>
-        /// Initializes a new instance of the Rogue class with unique stats.
-        /// </summary>
         public Rogue(int id, string name) : base(id, name, health: 55, attackPower: 15, defencePower: 6)
         {
         }
 
+        public override string Description => "A Rogue character with high attack power and low defence power.";
         public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Dagger Slash";
         public override string NormalAttackPrefix => $"{Name} strikes with a ";

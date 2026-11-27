@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// Level 5 spellcaster enemy combining necrotic and lightning attacks.
-    /// </summary>
     internal class Lich : Character
     {
         public Lich(int id, string name = "Undead Sorceror") : base(id, name, health: 120, attackPower: 19, defencePower: 10)
@@ -16,6 +13,7 @@ namespace CET2007_GameProject
             Level = 5;
         }
 
+        public override string Description => "Level 5 spellcaster enemy combining necrotic and lightning attacks.";
         public override bool ShowExperience => false;
         public override string NormalDamageType => "necrotic";
         public override string NormalAttackName => "Ray of Sickness";

@@ -191,6 +191,40 @@ namespace CET2007_GameProject
             return details;
         }
 
+        // Gets a description of the character's role or abilities, to be overridden by subclasses
+        public virtual string Description => string.Empty;
+
+        public virtual void DisplayDetails()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--------------------------------------------------");
+            Console.WriteLine($" {Name}  |  ID: {Id}  |  Level {Level}");
+            Console.WriteLine("--------------------------------------------------");
+
+            if (Description != "")
+            {
+                Console.WriteLine($" {Description}");
+                Console.WriteLine("--------------------------------------------------");
+            }
+
+            Console.WriteLine($" HP:  {Health,3}/{MaxHealth,-3}   ATK: {AttackPower,2}   DEF: {DefencePower,2}");
+            if (ShowExperience)
+            {
+                Console.WriteLine($" XP:  {Experience,3}/{ExperienceToNextLevel,-3}");
+            }
+
+            Console.WriteLine($" Normal Attack:  {NormalAttackName} ({NormalDamageType})");
+            Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, {SpecialDamageMultiplier}x DMG, 3-turn CD)");
+
+            if (this is IHealable healable)
+            {
+                string healStatus = healable.HealUsed ? "Used" : "Available";
+                Console.WriteLine($" Heal Ability:   {healable.HealAbilityName} ({healStatus})");
+            }
+
+            Console.WriteLine("--------------------------------------------------");
+        }
+
         public static void WriteColored(string text, ConsoleColor color)
         {
             ConsoleColor oldColor = Console.ForegroundColor;

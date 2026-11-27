@@ -6,18 +6,13 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// a Paladin character with high defense and health.
-    /// </summary>
     internal class Paladin : Character, IHealable
     {
-        /// <summary>
-        /// Initializes a new instance of the Paladin class with unique stats.
-        /// </summary>
         public Paladin(int id, string name) : base(id, name, health: 60, attackPower: 13, defencePower: 8)
         {
         }
 
+        public override string Description => "A Paladin character with high defense and health.";
         public string HealAbilityName => "Bandage Wounds";
         public bool HealUsed { get; set; } = false;
         public override string NormalDamageType => "slash";

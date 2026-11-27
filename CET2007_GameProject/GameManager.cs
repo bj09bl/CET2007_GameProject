@@ -166,5 +166,155 @@ namespace CET2007_GameProject
                     break;
             }
         }
+
+        /// <summary>
+        /// Finds the index of a character in the list by ID using a linear search, or returns -1 if not found.
+        /// </summary>
+        public int LinearSearchById(List<Character> list, int id)
+        {
+            if (list == null)
+                return -1;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Id == id)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// Finds the index of a character in the list by name using a linear search, or returns -1 if not found.
+        /// </summary>
+        public int LinearSearchByName(List<Character> list, string name)
+        {
+            if (list == null || name == null)
+                return -1;
+
+            string target = name.Trim();
+            if (target == "")
+                return -1;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(list[i].Name, target, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+
+            return -1;
+        }
+
+        public void ViewRosterWithInspect(string title, List<Character> roster)
+        {
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine($"=== {title} ===");
+
+                foreach (Character character in roster)
+                {
+                    Console.WriteLine($"- ID: {character.Id,3} | {character}");
+                }
+
+                Console.WriteLine("\n1) Search roster");
+                Console.WriteLine("2) Sort roster");
+                Console.WriteLine("0) Back");
+                Console.Write("Choose an option: ");
+
+                string choice = (Console.ReadLine() ?? "").Trim();
+
+                if (choice == "0" || choice == "")
+                {
+                    return;
+                }
+                else if (choice == "1")
+                {
+                    Console.WriteLine("\nSearch by:");
+                    Console.WriteLine("1) ID");
+                    Console.WriteLine("2) Name");
+                    Console.WriteLine("0) Cancel");
+                    Console.Write("Choose an option: ");
+                    string searchChoice = (Console.ReadLine() ?? "").Trim();
+
+                    if (searchChoice == "1")
+                    {
+                        Console.Write("Enter ID: ");
+                        string idInput = (Console.ReadLine() ?? "").Trim();
+
+                        if (int.TryParse(idInput, out int targetId))
+                        {
+                            int index = LinearSearchById(roster, targetId);
+                            if (index != -1)
+                            {
+                                roster[index].DisplayDetails();
+                            }
+                            else
+                            {
+                                Console.WriteLine($"No character found with ID {targetId}.");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid ID format.");
+                        }
+
+                        Console.WriteLine("\nPress any key to continue...");
+                        Console.ReadKey();
+                    }
+                    else if (searchChoice == "2")
+                    {
+                        Console.Write("Enter Name: ");
+                        string nameInput = (Console.ReadLine() ?? "").Trim();
+
+                        int index = LinearSearchByName(roster, nameInput);
+                        if (index != -1)
+                        {
+                            roster[index].DisplayDetails();
+                        }
+                        else
+                        {
+                            Console.WriteLine($"No character found with name '{nameInput}'.");
+                        }
+
+                        Console.WriteLine("\nPress any key to continue...");
+                        Console.ReadKey();
+                    }
+                    else if (searchChoice != "0" && searchChoice != "")
+                    {
+                        Console.WriteLine("Invalid search option. Press any key to try again...");
+                        Console.ReadKey();
+                    }
+                }
+                else if (choice == "2")
+                {
+                    Console.WriteLine("\nSort by:");
+                    Console.WriteLine("1) Attack Power");
+                    Console.WriteLine("2) Total HP");
+                    Console.WriteLine("3) Defence Power");
+                    Console.WriteLine("0) Cancel");
+                    Console.Write("Choose an option: ");
+                    string sortChoice = (Console.ReadLine() ?? "").Trim();
+
+                    if (sortChoice == "1")
+                    {
+                        BubbleSortByAttackPower(roster);
+                    }
+                    else if (sortChoice == "2")
+                    {
+                        BubbleSortByMaxHealth(roster);
+                    }
+                    else if (sortChoice == "3")
+                    {
+                        BubbleSortByDefencePower(roster);
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Invalid selection. Press any key to try again...");
+                    Console.ReadKey();
+                }
+            }
+        }
     }
 }

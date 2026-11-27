@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// Level 7 boss enemy with high stats, blunt tail attacks, and fire breath.
-    /// </summary>
     internal class Dragon : Character
     {
         public Dragon(int id, string name = "Ancient Dragon") : base(id, name, health: 180, attackPower: 23, defencePower: 14)
@@ -16,6 +13,7 @@ namespace CET2007_GameProject
             Level = 7;
         }
 
+        public override string Description => "Level 7 boss enemy with high stats, blunt tail attacks, and fire breath.";
         public override bool ShowExperience => false;
         public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Jagged Bite";

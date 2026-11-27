@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// Level 1 beast enemy with agile claw and bite attacks.
-    /// </summary>
     internal class Wolf : Character
     {
         public Wolf(int id, string name = "Scrawny Wolf") : base(id, name, health: 50, attackPower: 13, defencePower: 4)
@@ -16,6 +13,7 @@ namespace CET2007_GameProject
             Level = 1;
         }
 
+        public override string Description => "Level 1 beast enemy with agile claw and bite attacks.";
         public override bool ShowExperience => false;
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Savage Attack";

@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
-    /// <summary>
-    /// Level 3 mid-tier enemy with tougher armor and stronger attacks than the Goblin.
-    /// </summary>
     internal class Skeleton : Character
     {
         public Skeleton(int id, string name = "Skeleton Warrior") : base(id, name, health: 85, attackPower: 16, defencePower: 7)
@@ -16,6 +13,7 @@ namespace CET2007_GameProject
             Level = 3;
         }
 
+        public override string Description => "Level 3 mid-tier enemy with tougher armor and stronger attacks than the Goblin.";
         public override bool ShowExperience => false;
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Bone Slash";
