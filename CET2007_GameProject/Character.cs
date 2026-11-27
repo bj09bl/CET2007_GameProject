@@ -87,37 +87,41 @@ namespace CET2007_GameProject
         }
 
         /// <summary>Executes a normal attack against a target character.</summary>
-        public virtual void PerformNormalAttack(Character target)
+        public virtual void UseNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
             Console.WriteLine($"{Name} attacks {target.Name} for {normalDamage} damage.");
             target.TakeDamage(normalDamage);
         }
 
-        /// <summary>Gets the name of the character's unique special ability.</summary>
-        public virtual string SpecialAbilityName => "Special Ability";
+        /// <summary>Gets the name of the character's unique special attack.</summary>
+        public virtual string SpecialAttackName => "Special Attack";
+
+        /// <summary>Gets the damage multiplier for the character's unique special attack.</summary>
+        public virtual double SpecialDamageMultiplier => 1.0;
 
         /// <summary>Calculates special ability damage against a target before casting.</summary>
         public virtual int CalculateSpecialDamage(Character target)
         {
-            int damage = AttackPower - target.DefencePower;
+            int rawDamage = (int)Math.Round(AttackPower * SpecialDamageMultiplier);
+            int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 
         /// <summary>
-        /// Executes a special ability against a target character.
+        /// Executes a special attack against a target character.
         /// </summary>
-        public virtual void UseSpecialAbility(Character target)
+        public virtual void UseSpecialAttack(Character target)
         {
             if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name} cannot use {SpecialAbilityName} yet ({SpecialCooldownRemaining} turn(s) remaining)!");
+                Console.WriteLine($"{Name} cannot use {SpecialAttackName} yet ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
             SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
-            Console.WriteLine($"{Name} uses {SpecialAbilityName} on {target.Name} for {specialDamage} damage!");
+            Console.WriteLine($"{Name} uses {SpecialAttackName} on {target.Name} for {specialDamage} damage!");
             target.TakeDamage(specialDamage);
         }
 
@@ -173,7 +177,7 @@ namespace CET2007_GameProject
         public virtual string GetRosterDetails()
         {
             string xpText = ShowExperience ? $" | XP: {Experience,3}/{ExperienceToNextLevel,-3}" : "";
-            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAbilityName} (1/battle)";
+            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAttackName} (1/battle)";
 
             if (this is IHealable healer)
             {
@@ -223,7 +227,7 @@ namespace CET2007_GameProject
             }
         }
 
-        public void ExecuteColoredAttack(
+        public void ApplyColorToAttack(
             string prefixText,
             string abilityName,
             string prepositionText,

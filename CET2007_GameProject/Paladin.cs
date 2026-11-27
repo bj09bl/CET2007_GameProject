@@ -23,7 +23,8 @@ namespace CET2007_GameProject
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Sword Slash";
         public override string SpecialDamageType => "radiant";
-        public override string SpecialAbilityName => "Divine Smite";
+        public override string SpecialAttackName => "Divine Smite";
+        public override double SpecialDamageMultiplier => 1.5;
 
         public void ResetHeal()
         {
@@ -44,41 +45,26 @@ namespace CET2007_GameProject
             Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
-        public override void PerformNormalAttack(Character target)
+        public override void UseNormalAttack(Character target)
         {
             int damage = CalculateNormalDamage(target);
-            ExecuteColoredAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override int CalculateSpecialDamage(Character target)
-        {
-            int specialDamage = (int)Math.Round(AttackPower * 1.5);
-            int damage = specialDamage - target.DefencePower;
-
-            if (damage < 1)
-            {
-                return 1;
-            }
-            else
-            {
-                return damage;
-            }
+            ApplyColorToAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
 
         /// <summary>
         /// Paladin special ability: attacks the target and deals additional damage.
         /// </summary>
-        public override void UseSpecialAbility(Character target)
+        public override void UseSpecialAttack(Character target)
         {
             if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name}'s {SpecialAbilityName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
+                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
             SpecialCooldownRemaining = 3;
             int damage = CalculateSpecialDamage(target);
-            ExecuteColoredAttack($"{Name} delivers a ", SpecialAbilityName, " to", target, damage, SpecialDamageType);
+            ApplyColorToAttack($"{Name} delivers a ", SpecialAttackName, " to", target, damage, SpecialDamageType);
         }
     }
 }

@@ -23,7 +23,8 @@ namespace CET2007_GameProject
         public override string NormalDamageType => "force";
         public override string NormalAttackName => "Magic Missile";
         public override string SpecialDamageType => "fire";
-        public override string SpecialAbilityName => "Fireball";
+        public override string SpecialAttackName => "Fireball";
+        public override double SpecialDamageMultiplier => 1.75;
 
         public void Heal(int amount)
         {
@@ -44,41 +45,26 @@ namespace CET2007_GameProject
             HealUsed = false;
         }
 
-        public override void PerformNormalAttack(Character target)
+        public override void UseNormalAttack(Character target)
         {
             int damage = CalculateNormalDamage(target);
-            ExecuteColoredAttack($"{Name} casts a ", NormalAttackName, " at", target, damage, NormalDamageType);
-        }
-
-        public override int CalculateSpecialDamage(Character target)
-        {
-            int specialDamage = (int)Math.Round(AttackPower * 1.75);
-            int damage = specialDamage - target.DefencePower;
-
-            if (damage < 1)
-            {
-                return 1;
-            }
-            else
-            {
-                return damage;
-            }
+            ApplyColorToAttack($"{Name} casts a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
 
         /// <summary>
         /// Wizard special ability: casts a fireball spell at the target.
         /// </summary>
-        public override void UseSpecialAbility(Character target)
+        public override void UseSpecialAttack(Character target)
         {
             if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name}'s {SpecialAbilityName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
+                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
             SpecialCooldownRemaining = 3;
             int damage = CalculateSpecialDamage(target);
-            ExecuteColoredAttack($"{Name} hurls a ", SpecialAbilityName, " at", target, damage, SpecialDamageType);
+            ApplyColorToAttack($"{Name} hurls a ", SpecialAttackName, " at", target, damage, SpecialDamageType);
         }
     }
 }

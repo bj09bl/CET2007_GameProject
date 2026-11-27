@@ -20,40 +20,26 @@ namespace CET2007_GameProject
         public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Jagged Bite";
         public override string SpecialDamageType => "fire";
-        public override string SpecialAbilityName => "Dragon Breath";
+        public override string SpecialAttackName => "Dragon Breath";
+        public override double SpecialDamageMultiplier => 1.7;
 
-        public override void PerformNormalAttack(Character target)
+        public override void UseNormalAttack(Character target)
         {
             int damage = CalculateNormalDamage(target);
-            ExecuteColoredAttack($"{Name} lashes out with a ", NormalAttackName, " at", target, damage, NormalDamageType);
+            ApplyColorToAttack($"{Name} lashes out with a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
 
-        public override int CalculateSpecialDamage(Character target)
-        {
-            int specialDamage = (int)Math.Round(AttackPower * 1.7);
-            int damage = specialDamage - target.DefencePower;
-
-            if (damage < 1)
-            {
-                return 1;
-            }
-            else
-            {
-                return damage;
-            }
-        }
-
-        public override void UseSpecialAbility(Character target)
+        public override void UseSpecialAttack(Character target)
         {
             if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name}'s {SpecialAbilityName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
+                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
             SpecialCooldownRemaining = 3;
             int damage = CalculateSpecialDamage(target);
-            ExecuteColoredAttack($"{Name} unleashes its ", SpecialAbilityName, " aimed at", target, damage, SpecialDamageType);
+            ApplyColorToAttack($"{Name} unleashes its ", SpecialAttackName, " aimed at", target, damage, SpecialDamageType);
         }
     }
 }

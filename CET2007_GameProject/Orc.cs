@@ -20,40 +20,26 @@ namespace CET2007_GameProject
         public override string NormalDamageType => "blunt";
         public override string NormalAttackName => "Club Smash";
         public override string SpecialDamageType => "blunt";
-        public override string SpecialAbilityName => "Crushing Blow";
+        public override string SpecialAttackName => "Crushing Blow";
+        public override double SpecialDamageMultiplier => 1.45;
 
-        public override void PerformNormalAttack(Character target)
+        public override void UseNormalAttack(Character target)
         {
             int damage = CalculateNormalDamage(target);
-            ExecuteColoredAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
+            ApplyColorToAttack($"{Name} swings a ", NormalAttackName, " at", target, damage, NormalDamageType);
         }
 
-        public override int CalculateSpecialDamage(Character target)
-        {
-            int specialDamage = (int)Math.Round(AttackPower * 1.45);
-            int damage = specialDamage - target.DefencePower;
-
-            if (damage < 1)
-            {
-                return 1;
-            }
-            else
-            {
-                return damage;
-            }
-        }
-
-        public override void UseSpecialAbility(Character target)
+        public override void UseSpecialAttack(Character target)
         {
             if (IsSpecialOnCooldown)
             {
-                Console.WriteLine($"{Name}'s {SpecialAbilityName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
+                Console.WriteLine($"{Name}'s {SpecialAttackName} is on cooldown ({SpecialCooldownRemaining} turn(s) remaining)!");
                 return;
             }
 
             SpecialCooldownRemaining = 3;
             int damage = CalculateSpecialDamage(target);
-            ExecuteColoredAttack($"{Name} delivers a ", SpecialAbilityName, " to", target, damage, SpecialDamageType);
+            ApplyColorToAttack($"{Name} delivers a ", SpecialAttackName, " to", target, damage, SpecialDamageType);
         }
     }
 }

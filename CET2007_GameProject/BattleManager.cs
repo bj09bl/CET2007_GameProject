@@ -44,7 +44,7 @@ namespace CET2007_GameProject
                 Console.WriteLine("Choose your action:");
 
                 PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
-                PrintActionRow(2, player.SpecialAbilityName, specialDamage, player.SpecialDamageType, specialUses);
+                PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
 
                 // Only displays if the character implements IHealable
                 if (player is IHealable healer)
@@ -67,19 +67,19 @@ namespace CET2007_GameProject
                 switch (input)
                 {
                     case "1":
-                        player.PerformNormalAttack(enemy);
+                        player.UseNormalAttack(enemy);
                         Logger.GetInstance().Log($"{player.Name} used {player.NormalAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
                         break;
 
                     case "2":
                         if (player.IsSpecialOnCooldown)
                         {
-                            Console.WriteLine($"{player.Name}'s {player.SpecialAbilityName} is on cooldown ({player.SpecialCooldownRemaining} turn(s) left)! Choose another action.");
+                            Console.WriteLine($"{player.Name}'s {player.SpecialAttackName} is on cooldown ({player.SpecialCooldownRemaining} turn(s) left)! Choose another action.");
                             continue;
                         }
 
-                        player.UseSpecialAbility(enemy);
-                        Logger.GetInstance().Log($"{player.Name} used {player.SpecialAbilityName} on {enemy.Name} (Enemy HP: {enemy.Health})");
+                        player.UseSpecialAttack(enemy);
+                        Logger.GetInstance().Log($"{player.Name} used {player.SpecialAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
                         break;
 
                     // Checks if player is IHealable when "3" is pressed
@@ -134,12 +134,12 @@ namespace CET2007_GameProject
                 Console.WriteLine($"\n[Enemy Turn]");
                 if (!enemy.IsSpecialOnCooldown)
                 {
-                    enemy.UseSpecialAbility(player);
-                    Logger.GetInstance().Log($"{enemy.Name} used {enemy.SpecialAbilityName} on {player.Name} (Player HP: {player.Health})");
+                    enemy.UseSpecialAttack(player);
+                    Logger.GetInstance().Log($"{enemy.Name} used {enemy.SpecialAttackName} on {player.Name} (Player HP: {player.Health})");
                 }
                 else
                 {
-                    enemy.PerformNormalAttack(player);
+                    enemy.UseNormalAttack(player);
                     Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (Player HP: {player.Health})");
                 }
 
