@@ -11,7 +11,8 @@ namespace CET2007_GameProject
     /// </summary>
     internal class Character
     {
-        public int Id { get; set; }
+        // === Core Identity & Stats ===
+        public int Id { get; private set; }
         public string Name { get; set; }
         public int Health { get; set; }
         public int MaxHealth { get; set; }
@@ -30,12 +31,53 @@ namespace CET2007_GameProject
         // Controls whether XP progress is shown when formatting this character
         public virtual bool ShowExperience => true;
 
+        // Gets a description of the character's role or abilities, to be overridden by subclasses
+        public virtual string Description => string.Empty;
+
+        // === Battle State & Cooldowns ===
         // Tracks remaining turns before the special ability can be used again (0 = ready)
-        public int SpecialCooldownRemaining { get; set; } = 0;
+        public int SpecialCooldownRemaining { get; private set; } = 0;
 
         // Helper so menus and battle checks stay readable
         public bool IsSpecialOnCooldown => SpecialCooldownRemaining > 0;
 
+        // returns true as long as Health is above 0
+        public bool IsAlive => Health > 0;
+
+        // === Attack & Ability Metadata ===
+        /// <summary>Gets the name of the character's normal attack.</summary>
+        public virtual string NormalAttackName => "Normal Attack";
+        public virtual string NormalDamageType => "slash";
+        public virtual string NormalAttackPrefix => $"{Name} attacks with ";
+        public virtual string NormalAttackPreposition => " at";
+
+        /// <summary>Gets the name of the character's unique special attack.</summary>
+        public virtual string SpecialAttackName => "Special Attack";
+        public virtual string SpecialDamageType => "slash";
+
+        /// <summary>Gets the damage multiplier for the character's unique special attack.</summary>
+        public virtual double SpecialDamageMultiplier => 1.0;
+        public virtual string SpecialAttackPrefix => $"{Name} uses ";
+        public virtual string SpecialAttackPreposition => " on";
+
+        /// <summary>Gets the verb phrase used when healing.</summary>
+        public virtual string HealVerbPhrase => "heals for";
+
+        // === Constructor ===
+        /// <summary>
+        /// Initializes a new instance of the Character class with placeholder stats.
+        /// </summary>
+        public Character(int id, string name, int health, int attackPower, int defencePower)
+        {
+            Id = id;
+            Name = name;
+            Health = health;
+            MaxHealth = health;
+            AttackPower = attackPower;
+            DefencePower = defencePower;
+        }
+
+        // === Cooldown & Damage Methods ===
         // Resets at the start of a fight
         public virtual void ResetSpecialAbility()
         {
@@ -50,22 +92,6 @@ namespace CET2007_GameProject
             }
         }
 
-        // returns true as long as Health is above 0
-        public bool IsAlive => Health > 0;
-
-        /// <summary>
-        /// Initializes a new instance of the Character class with placeholder stats.
-        /// </summary>
-        public Character(int id, string name, int health, int attackPower, int defencePower)
-        {
-            Id = id;
-            Name = name;
-            Health = health;
-            MaxHealth = health;
-            AttackPower = attackPower;
-            DefencePower = defencePower;
-        }
-
         /// <summary>
         /// Applies final calculated damage to the character.
         /// </summary>
@@ -76,18 +102,23 @@ namespace CET2007_GameProject
             if (Health < 0) Health = 0;
         }
 
-        /// <summary>Gets the name of the character's normal attack.</summary>
-        public virtual string NormalAttackName => "Normal Attack";
+        /// <summary>
+        /// Applies clamped healing to the character and prints the healing message.
+        /// </summary>
+        protected void UseHealAbility(string abilityName, int amount)
+        {
+            int actualHeal = Math.Min(amount, MaxHealth - Health);
+            Health += actualHeal;
+            Console.WriteLine($"{Name} uses {abilityName} and {HealVerbPhrase} {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+        }
 
+        // === Combat Actions ===
         /// <summary>Calculates normal attack damage against a target before performing the attack.</summary>
         public virtual int CalculateNormalDamage(Character target)
         {
             int damage = AttackPower - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
-
-        public virtual string NormalAttackPrefix => $"{Name} attacks with ";
-        public virtual string NormalAttackPreposition => " at";
 
         /// <summary>Executes a normal attack against a target character.</summary>
         public virtual void UseNormalAttack(Character target)
@@ -96,12 +127,6 @@ namespace CET2007_GameProject
             ApplyColorToAttack(NormalAttackPrefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
         }
 
-        /// <summary>Gets the name of the character's unique special attack.</summary>
-        public virtual string SpecialAttackName => "Special Attack";
-
-        /// <summary>Gets the damage multiplier for the character's unique special attack.</summary>
-        public virtual double SpecialDamageMultiplier => 1.0;
-
         /// <summary>Calculates special ability damage against a target before casting.</summary>
         public virtual int CalculateSpecialDamage(Character target)
         {
@@ -109,9 +134,6 @@ namespace CET2007_GameProject
             int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
-
-        public virtual string SpecialAttackPrefix => $"{Name} uses ";
-        public virtual string SpecialAttackPreposition => " on";
 
         /// <summary>
         /// Executes a special attack against a target character.
@@ -129,6 +151,7 @@ namespace CET2007_GameProject
             ApplyColorToAttack(SpecialAttackPrefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
         }
 
+        // === Progression Methods ===
         /// <summary>
         /// Adds experience points and triggers level-ups whenever the xp threshold is met.
         /// </summary>
@@ -161,6 +184,7 @@ namespace CET2007_GameProject
             Console.WriteLine($"*** {Name} reached Level {Level}! (+10 Max HP, +2 ATK, +1 DEF) ***");
         }
 
+        // === Display & Formatting Methods ===
         /// <summary>
         /// Returns a formatted string of the character's current stats.
         /// </summary>
@@ -190,9 +214,6 @@ namespace CET2007_GameProject
 
             return details;
         }
-
-        // Gets a description of the character's role or abilities, to be overridden by subclasses
-        public virtual string Description => string.Empty;
 
         public virtual void DisplayDetails()
         {
@@ -225,6 +246,7 @@ namespace CET2007_GameProject
             Console.WriteLine("--------------------------------------------------");
         }
 
+        // === Console Color Helpers ===
         public static void WriteColored(string text, ConsoleColor color)
         {
             ConsoleColor oldColor = Console.ForegroundColor;
@@ -232,9 +254,6 @@ namespace CET2007_GameProject
             Console.Write(text);
             Console.ForegroundColor = oldColor;
         }
-
-        public virtual string NormalDamageType => "slash";
-        public virtual string SpecialDamageType => "slash";
 
         public static ConsoleColor GetDamageColor(string damageType)
         {

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Singleton Logger
+    /// Singleton logger that writes timestamped application and battle events to a log file.
     /// </summary>
     internal class Logger
     {
@@ -17,6 +17,9 @@ namespace CET2007_GameProject
 
         private Logger() { }
 
+        /// <summary>
+        /// Returns the single shared instance of the logger.
+        /// </summary>
         public static Logger GetInstance()
         {
             if (instance == null)
@@ -24,6 +27,9 @@ namespace CET2007_GameProject
             return instance;
         }
 
+        /// <summary>
+        /// Appends a timestamped message to the log file and handles file write errors safely.
+        /// </summary>
         public void Log(string message)
         {
             string entry = "[" + DateTime.Now.ToString("HH:mm:ss") + "] " + message + "\n";

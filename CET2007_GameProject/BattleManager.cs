@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Manages the turn-based 1v1 battle between a player character and an enemy.
+    /// Handles turn-based 1v1 combat between a player hero and an enemy, including actions, cooldowns, logging, and post-battle rewards.
     /// </summary>
     internal class BattleManager
     {
@@ -168,6 +168,9 @@ namespace CET2007_GameProject
             }
         }
 
+        /// <summary>
+        /// Prints a formatted, color-coded attack option row in the battle action menu.
+        /// </summary>
         private static void PrintActionRow(
             int optionNumber,
             string abilityName,
@@ -189,6 +192,9 @@ namespace CET2007_GameProject
             Console.WriteLine($" | {usesText}");
         }
 
+        /// <summary>
+        /// Prints a formatted, green-highlighted healing option row in the battle action menu.
+        /// </summary>
         private static void PrintHealRow(
             int optionNumber,
             string abilityName,

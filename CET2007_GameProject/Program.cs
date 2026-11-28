@@ -7,8 +7,14 @@ using static CET2007_GameProject.GameException;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// Entry point for the console RPG, presenting the main menu and coordinating roster, battle, and save actions.
+    /// </summary>
     internal class Program
     {
+        /// <summary>
+        /// Runs the main application loop until the user chooses to exit.
+        /// </summary>
         static void Main(string[] args)
         {
             GameManager gameManager = new GameManager();
@@ -167,6 +173,9 @@ namespace CET2007_GameProject
                 }
             }
         }
+        /// <summary>
+        /// Pauses console execution until a key is pressed before returning to the menu.
+        /// </summary>
         private static void PauseForMenu()
         {
             Console.WriteLine("\nPress any key to return to menu...");

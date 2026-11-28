@@ -8,11 +8,17 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// Handles saving, loading, and deleting character roster data in JSON format with error logging.
+    /// </summary>
     internal class FileManager
     {
         private readonly Logger logger;
         private readonly string filePath = "roster.json";
 
+        /// <summary>
+        /// Initializes a new instance of the file manager using the shared logger instance.
+        /// </summary>
         public FileManager()
         {
             logger = Logger.GetInstance();

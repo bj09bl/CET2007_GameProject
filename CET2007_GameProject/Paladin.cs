@@ -14,6 +14,7 @@ namespace CET2007_GameProject
 
         public override string Description => "A Paladin character with high defense and health.";
         public string HealAbilityName => "Bandage Wounds";
+        public override string HealVerbPhrase => "heals for";
         public bool HealUsed { get; set; } = false;
         public override string NormalDamageType => "slash";
         public override string NormalAttackName => "Sword Slash";
@@ -39,9 +40,7 @@ namespace CET2007_GameProject
             }
 
             HealUsed = true;
-            int actualHeal = Math.Min(amount, MaxHealth - Health);
-            Health += actualHeal;
-            Console.WriteLine($"{Name} uses {HealAbilityName} and heals for {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+            UseHealAbility(HealAbilityName, amount);
         }
     }
 }

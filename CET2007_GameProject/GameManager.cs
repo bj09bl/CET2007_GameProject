@@ -6,11 +6,24 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// Manages hero and enemy rosters, saved progress restoration, searching, sorting, and roster inspection menus.
+    /// </summary>
     internal class GameManager
     {
+        /// <summary>
+        /// Gets or sets the list of playable hero characters.
+        /// </summary>
         public List<Character> HeroRoster { get; set; }
+
+        /// <summary>
+        /// Gets or sets the list of available enemy characters.
+        /// </summary>
         public List<Character> EnemyRoster { get; set; }
 
+        /// <summary>
+        /// Initializes the hero and enemy rosters and applies any saved hero progress.
+        /// </summary>
         public GameManager()
         {
             ResetHeroRoster();
@@ -18,6 +31,9 @@ namespace CET2007_GameProject
             ApplySavedHeroProgress();
         }
 
+        /// <summary>
+        /// Resets the hero roster to the default set of playable heroes.
+        /// </summary>
         public void ResetHeroRoster()
         {
             HeroRoster = new List<Character>
@@ -28,6 +44,9 @@ namespace CET2007_GameProject
             };
         }
 
+        /// <summary>
+        /// Resets the enemy roster to the default tiered set of enemies and boss.
+        /// </summary>
         public void ResetEnemyRoster()
         {
             EnemyRoster = new List<Character>
@@ -52,6 +71,9 @@ namespace CET2007_GameProject
             };
         }
 
+        /// <summary>
+        /// Loads saved hero data from disk and applies matching stats and progression to the hero roster.
+        /// </summary>
         private void ApplySavedHeroProgress()
         {
             FileManager fileManager = new FileManager();
@@ -217,12 +239,10 @@ namespace CET2007_GameProject
         /// </summary>
         public int LinearSearchByName(List<Character> list, string name)
         {
-            if (list == null || name == null)
+            if (list == null || string.IsNullOrWhiteSpace(name))
                 return -1;
 
             string target = name.Trim();
-            if (target == "")
-                return -1;
 
             for (int i = 0; i < list.Count; i++)
             {
@@ -233,6 +253,9 @@ namespace CET2007_GameProject
             return -1;
         }
 
+        /// <summary>
+        /// Displays a roster in the console with options to search by ID/name, sort, and inspect character details.
+        /// </summary>
         public void ViewRosterWithInspect(string title, List<Character> roster)
         {
             while (true)
@@ -252,7 +275,7 @@ namespace CET2007_GameProject
 
                 string choice = (Console.ReadLine() ?? "").Trim();
 
-                if (choice == "0" || choice == "")
+                if (choice == "0" || string.IsNullOrWhiteSpace(choice))
                 {
                     return;
                 }
@@ -295,20 +318,27 @@ namespace CET2007_GameProject
                         Console.Write("Enter Name: ");
                         string nameInput = (Console.ReadLine() ?? "").Trim();
 
-                        int index = LinearSearchByName(roster, nameInput);
-                        if (index != -1)
+                        if (string.IsNullOrWhiteSpace(nameInput))
                         {
-                            roster[index].DisplayDetails();
+                            Console.WriteLine("Character name cannot be blank.");
                         }
                         else
                         {
-                            Console.WriteLine($"No character found with name '{nameInput}'.");
+                            int index = LinearSearchByName(roster, nameInput);
+                            if (index != -1)
+                            {
+                                roster[index].DisplayDetails();
+                            }
+                            else
+                            {
+                                Console.WriteLine($"No character found with name '{nameInput}'.");
+                            }
                         }
 
                         Console.WriteLine("\nPress any key to continue...");
                         Console.ReadKey();
                     }
-                    else if (searchChoice != "0" && searchChoice != "")
+                    else if (searchChoice != "0" && !string.IsNullOrWhiteSpace(searchChoice))
                     {
                         Console.WriteLine("Invalid search option. Press any key to try again...");
                         Console.ReadKey();
@@ -341,7 +371,7 @@ namespace CET2007_GameProject
                     {
                         BubbleSortByName(roster);
                     }
-                    else if (sortChoice != "0" && sortChoice != "")
+                    else if (sortChoice != "0" && !string.IsNullOrWhiteSpace(sortChoice))
                     {
                         Console.WriteLine("Invalid sort option. Press any key to try again...");
                         Console.ReadKey();
