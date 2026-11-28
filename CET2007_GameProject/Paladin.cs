@@ -13,6 +13,7 @@ namespace CET2007_GameProject
         }
 
         public override string Description => "A Paladin character with high defense and health.";
+        public override string DefendAbilityName => "Shield Block";
         public string HealAbilityName => "Bandage Wounds";
         public override string HealVerbPhrase => "heals for";
         public bool HealUsed { get; set; } = false;

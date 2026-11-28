@@ -14,6 +14,7 @@ namespace CET2007_GameProject
         }
 
         public override string Description => "A Rogue character with high attack power and low defence power.";
+        public override string DefendAbilityName => "Parry";
         public override string NormalDamageType => "pierce";
         public override string NormalAttackName => "Dagger Slash";
         public override string NormalAttackPrefix => $"{Name} strikes with a ";

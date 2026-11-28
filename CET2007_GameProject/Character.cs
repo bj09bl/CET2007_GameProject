@@ -63,6 +63,16 @@ namespace CET2007_GameProject
         /// <summary>Gets the verb phrase used when healing.</summary>
         public virtual string HealVerbPhrase => "heals for";
 
+        /// <summary>
+        /// Gets the display name of this character's defensive action.
+        /// </summary>
+        public virtual string DefendAbilityName => "Defend";
+
+        /// <summary>
+        /// Gets or sets whether this character is currently bracing against the next incoming attack.
+        /// </summary>
+        public bool IsDefending { get; set; }
+
         // === Constructor ===
         /// <summary>
         /// Initializes a new instance of the Character class with placeholder stats.
@@ -98,6 +108,14 @@ namespace CET2007_GameProject
         public virtual void TakeDamage(int damage)
         {
             if (damage < 1) damage = 1; // Minimum 1 damage
+
+            if (IsDefending)
+            {
+                // 75% damage reduction -> 25% damage taken (minimum 1)
+                damage = Math.Max(1, (int)Math.Round(damage * 0.25));
+                IsDefending = false;
+            }
+
             Health -= damage;
             if (Health < 0) Health = 0;
         }

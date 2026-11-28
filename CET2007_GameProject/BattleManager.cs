@@ -17,11 +17,13 @@ namespace CET2007_GameProject
         public void StartBattle(Character player, Character enemy)
         {
             player.ResetSpecialAbility();
+            player.IsDefending = false;
             if (player is IHealable startHealer)
             {
                 startHealer.ResetHeal();
             }
             enemy.ResetSpecialAbility();
+            enemy.IsDefending = false;
             enemy.Health = enemy.MaxHealth;
 
             Console.WriteLine($"\n=== BATTLE START ===");
@@ -36,6 +38,7 @@ namespace CET2007_GameProject
                 int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
                 string specialUses = player.IsSpecialOnCooldown
                 ? $"(CD: {player.SpecialCooldownRemaining}t)" : "(Ready)";
+                string defendStatus = player.IsDefending ? "(Active)" : "(Unlimited)";
 
                 Console.WriteLine("\n-----------------------------------------------------------------------");
                 Console.WriteLine(player);
@@ -45,17 +48,18 @@ namespace CET2007_GameProject
 
                 PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
                 PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
+                PrintDefendRow(3, player.DefendAbilityName, defendStatus);
 
                 // Only displays if the character implements IHealable
                 if (player is IHealable healer)
                 {
                     string healUses = healer.HealUsed ? "(0/1)" : "(1/1)";
-                    PrintHealRow(3, healer.HealAbilityName, healAmount, healUses);
-                    Console.WriteLine("4) Quit Battle");
+                    PrintHealRow(4, healer.HealAbilityName, healAmount, healUses);
+                    Console.WriteLine("5) Quit Battle");
                 }
                 else
                 {
-                    Console.WriteLine("3) Quit Battle");
+                    Console.WriteLine("4) Quit Battle");
                 }
 
                 Console.Write("Choice: ");
@@ -82,8 +86,14 @@ namespace CET2007_GameProject
                         Logger.GetInstance().Log($"{player.Name} used {player.SpecialAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
                         break;
 
-                    // Checks if player is IHealable when "3" is pressed
                     case "3":
+                        player.IsDefending = true;
+                        Console.WriteLine($"{player.Name} prepares {player.DefendAbilityName}, reducing incoming damage from the next attack by 75%!");
+                        Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% incoming damage reduction)");
+                        break;
+
+                    // Checks if player is IHealable when "4" is pressed
+                    case "4":
                         if (player is IHealable activeHealer)
                         {
                             if (activeHealer.HealUsed)
@@ -104,7 +114,7 @@ namespace CET2007_GameProject
                         }
                         break;
 
-                    case "4":
+                    case "5":
                         if (player is IHealable)
                         {
                             Console.WriteLine("You fled from the battle!");
@@ -132,15 +142,32 @@ namespace CET2007_GameProject
 
                 // Enemy's turn to attack
                 Console.WriteLine($"\n[Enemy Turn]");
+                int hpBefore = player.Health;
+                bool wasDefending = player.IsDefending;
+
                 if (!enemy.IsSpecialOnCooldown)
                 {
                     enemy.UseSpecialAttack(player);
-                    Logger.GetInstance().Log($"{enemy.Name} used {enemy.SpecialAttackName} on {player.Name} (Player HP: {player.Health})");
                 }
                 else
                 {
                     enemy.UseNormalAttack(player);
-                    Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (Player HP: {player.Health})");
+                }
+
+                int actualDamageTaken = hpBefore - player.Health;
+
+                if (wasDefending)
+                {
+                    // Estimate raw damage before the 75% reduction (minimum 1)
+                    int rawDamage = Math.Max(1, actualDamageTaken * 4);
+                    int reducedBy = Math.Max(0, rawDamage - actualDamageTaken);
+
+                    Console.WriteLine($"{player.Name}'s {player.DefendAbilityName} reduced the damage by {reducedBy} (took {actualDamageTaken} damage instead)!");
+                    Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+                }
+                else
+                {
+                    Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} damage, Player HP: {player.Health})");
                 }
 
                 // Updated check if player is defeated uses IsAlive property instead of Health > 0
@@ -150,6 +177,7 @@ namespace CET2007_GameProject
                     Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
                     break;
                 }
+
                 // Tick cooldowns once per completed round
                 player.TickSpecialCooldown();
                 enemy.TickSpecialCooldown();
@@ -190,6 +218,27 @@ namespace CET2007_GameProject
             Console.Write(" | ");
             Character.WriteColored(typeText, color);
             Console.WriteLine($" | {usesText}");
+        }
+
+        /// <summary>
+        /// Prints a formatted, cyan-highlighted defend option row in the battle action menu.
+        /// </summary>
+        private static void PrintDefendRow(
+            int optionNumber,
+            string abilityName,
+            string statusText)
+        {
+            string namePadded = abilityName.PadRight(15);
+            string guardText = "-75% dmg".PadRight(8);
+            string tagText = $"[{"guard",-7}]";
+
+            Console.Write($"{optionNumber}) ");
+            Character.WriteColored(namePadded, ConsoleColor.Cyan);
+            Console.Write(" | ");
+            Character.WriteColored(guardText, ConsoleColor.Cyan);
+            Console.Write(" | ");
+            Character.WriteColored(tagText, ConsoleColor.Cyan);
+            Console.WriteLine($" | {statusText}");
         }
 
         /// <summary>

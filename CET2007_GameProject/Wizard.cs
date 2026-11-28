@@ -13,6 +13,7 @@ namespace CET2007_GameProject
         }
 
         public override string Description => "A Wizard character with low health but powerful damage-dealing spells.";
+        public override string DefendAbilityName => "Mage Armor";
         public string HealAbilityName => "Potion";
         public override string HealVerbPhrase => "restores";
         public bool HealUsed { get; set; } = false;
