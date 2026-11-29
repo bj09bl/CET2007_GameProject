@@ -7,6 +7,9 @@ using System.Xml.Linq;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// a Rogue hero focused on being a compromise between paladin and wizard with moderate stats.
+    /// </summary>
     internal class Rogue : Character
     {
         public Rogue(int id, string name) : base(id, name, health: 55, attackPower: 15, defencePower: 6)

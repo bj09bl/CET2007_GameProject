@@ -7,6 +7,9 @@ using System.Xml.Linq;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// a Level 5 Giant enemy.
+    /// </summary>
     internal class Giant : Character
     {
         public Giant(int id, string name = "Hill Giant") : base(id, name, health: 125, attackPower: 20, defencePower: 11)

@@ -265,6 +265,9 @@ namespace CET2007_GameProject
         }
 
         // === Console Color Helpers ===
+        /// <summary>
+        /// Writes text to the console using the specified foreground color.
+        /// </summary>
         public static void WriteColored(string text, ConsoleColor color)
         {
             ConsoleColor oldColor = Console.ForegroundColor;
@@ -273,6 +276,9 @@ namespace CET2007_GameProject
             Console.ForegroundColor = oldColor;
         }
 
+        /// <summary>
+        /// Returns the console color associated with a given damage type.
+        /// </summary>
         public static ConsoleColor GetDamageColor(string damageType)
         {
             switch (damageType.ToLower())
@@ -302,6 +308,9 @@ namespace CET2007_GameProject
             }
         }
 
+        /// <summary>
+        /// Prints a color-highlighted attack message and applies damage to the target.
+        /// </summary>
         public void ApplyColorToAttack(
             string prefixText,
             string abilityName,

@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// a Level 3 Golem enemy.
+    /// </summary>
     internal class Golem : Character
     {
         public Golem(int id, string name = "Ice Golem") : base(id, name, health: 95, attackPower: 18, defencePower: 9)

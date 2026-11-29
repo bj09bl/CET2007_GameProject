@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// a Level 1 Spider enemy.
+    /// </summary>
     internal class Spider : Character
     {
         public Spider(int id, string name = "Cave Spider") : base(id, name, health: 60, attackPower: 15, defencePower: 6)

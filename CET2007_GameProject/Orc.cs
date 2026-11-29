@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
+    /// <summary>
+    /// a Level 3 Orc enemy.
+    /// </summary>
     internal class Orc : Character
     {
         public Orc(int id, string name = "Orc Brute") : base(id, name, health: 90, attackPower: 17, defencePower: 8)

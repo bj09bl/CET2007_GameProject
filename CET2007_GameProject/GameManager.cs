@@ -134,7 +134,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Sorts a list of characters in ascending order by total HP using bubble sort.
+        /// Sorts a list of characters in descending order by total HP using bubble sort.
         /// </summary>
         public void BubbleSortByMaxHealth(List<Character> list)
         {
@@ -162,7 +162,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Sorts a list of characters in ascending order by defence power using bubble sort.
+        /// Sorts a list of characters in descending order by defence power using bubble sort.
         /// </summary>
         public void BubbleSortByDefencePower(List<Character> list)
         {
