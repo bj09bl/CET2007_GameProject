@@ -16,183 +16,196 @@ namespace CET2007_GameProject
         /// </summary>
         public void StartBattle(Character player, Character enemy)
         {
-            player.ResetSpecialAbility();
-            player.IsDefending = false;
-            if (player is IHealable startHealer)
+            try
             {
-                startHealer.ResetHeal();
-            }
-            enemy.ResetSpecialAbility();
-            enemy.IsDefending = false;
-            enemy.Health = enemy.MaxHealth;
-
-            Console.WriteLine($"\n=== BATTLE START ===");
-            Console.WriteLine($"{player.Name} vs. {enemy.Name}!");
-            Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
-
-            // Updated battle loop condition to use IsAlive instead of Health > 0
-            while (player.IsAlive && enemy.IsAlive)
-            {
-                int normalDamage = player.CalculateNormalDamage(enemy);
-                int specialDamage = player.CalculateSpecialDamage(enemy);
-                int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
-                string specialUses = player.IsSpecialOnCooldown
-                ? $"(CD: {player.SpecialCooldownRemaining}t)" : "(Ready)";
-                string defendStatus = player.IsDefending ? "(Active)" : "(Unlimited)";
-
-                Console.WriteLine("\n-----------------------------------------------------------------------");
-                Console.WriteLine(player);
-                Console.WriteLine(enemy);
-                Console.WriteLine("-----------------------------------------------------------------------");
-                Console.WriteLine("Choose your action:");
-
-                PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
-                PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
-                PrintDefendRow(3, player.DefendAbilityName, defendStatus);
-
-                // Only displays if the character implements IHealable
-                if (player is IHealable healer)
+                if (player == null || enemy == null)
                 {
-                    string healUses = healer.HealUsed ? "(0/1)" : "(1/1)";
-                    PrintHealRow(4, healer.HealAbilityName, healAmount, healUses);
-                    Console.WriteLine("5) Quit Battle");
-                }
-                else
-                {
-                    Console.WriteLine("4) Quit Battle");
+                    throw new GameException.InvalidBattleActionException("Both player and enemy must be valid characters to start a battle.");
                 }
 
-                Console.Write("Choice: ");
-
-                string input = Console.ReadLine();
-                Console.WriteLine();
-
-                Console.WriteLine("\n[Player Turn]");
-                switch (input)
+                player.ResetSpecialAbility();
+                player.IsDefending = false;
+                if (player is IHealable startHealer)
                 {
-                    case "1":
-                        player.UseNormalAttack(enemy);
-                        Logger.GetInstance().Log($"{player.Name} used {player.NormalAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
-                        break;
+                    startHealer.ResetHeal();
+                }
 
-                    case "2":
-                        if (player.IsSpecialOnCooldown)
-                        {
-                            Console.WriteLine($"{player.Name}'s {player.SpecialAttackName} is on cooldown ({player.SpecialCooldownRemaining} turn(s) left)! Choose another action.");
-                            continue;
-                        }
+                enemy.ResetSpecialAbility();
+                enemy.IsDefending = false;
+                enemy.Health = enemy.MaxHealth;
 
-                        player.UseSpecialAttack(enemy);
-                        Logger.GetInstance().Log($"{player.Name} used {player.SpecialAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
-                        break;
+                Console.WriteLine($"\n=== BATTLE START ===");
+                Console.WriteLine($"{player.Name} vs. {enemy.Name}!");
+                Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
 
-                    case "3":
-                        player.IsDefending = true;
-                        Console.WriteLine($"{player.Name} prepares {player.DefendAbilityName}, reducing incoming damage from the next attack by 75%!");
-                        Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% incoming damage reduction)");
-                        break;
+                // Updated battle loop condition to use IsAlive instead of Health > 0
+                while (player.IsAlive && enemy.IsAlive)
+                {
+                    int normalDamage = player.CalculateNormalDamage(enemy);
+                    int specialDamage = player.CalculateSpecialDamage(enemy);
+                    int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
+                    string specialUses = player.IsSpecialOnCooldown ? $"(CD: {player.SpecialCooldownRemaining}t)" : "(Ready)";
+                    string defendStatus = player.IsDefending ? "(Active)" : "(Unlimited)";
 
-                    // Checks if player is IHealable when "4" is pressed
-                    case "4":
-                        if (player is IHealable activeHealer)
-                        {
-                            if (activeHealer.HealUsed)
+                    Console.WriteLine("\n-----------------------------------------------------------------------");
+                    Console.WriteLine(player);
+                    Console.WriteLine(enemy);
+                    Console.WriteLine("-----------------------------------------------------------------------");
+                    Console.WriteLine("Choose your action:");
+
+                    PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
+                    PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
+                    PrintDefendRow(3, player.DefendAbilityName, defendStatus);
+
+                    // Only displays if the character implements IHealable
+                    if (player is IHealable healer)
+                    {
+                        string healUses = healer.HealUsed ? "(0/1)" : "(1/1)";
+                        PrintHealRow(4, healer.HealAbilityName, healAmount, healUses);
+                        Console.WriteLine("5) Quit Battle");
+                    }
+                    else
+                    {
+                        Console.WriteLine("4) Quit Battle");
+                    }
+
+                    Console.Write("Choice: ");
+
+                    string input = Console.ReadLine();
+                    Console.WriteLine();
+
+                    Console.WriteLine("\n[Player Turn]");
+                    switch (input)
+                    {
+                        case "1":
+                            player.UseNormalAttack(enemy);
+                            Logger.GetInstance().Log($"{player.Name} used {player.NormalAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
+                            break;
+
+                        case "2":
+                            if (player.IsSpecialOnCooldown)
                             {
-                                Console.WriteLine($"{player.Name} has already used {activeHealer.HealAbilityName} this battle! Choose another action.");
+                                Console.WriteLine($"{player.Name}'s {player.SpecialAttackName} is on cooldown ({player.SpecialCooldownRemaining} turn(s) left)! Choose another action.");
                                 continue;
                             }
 
-                            healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
-                            activeHealer.Heal(healAmount);
-                            Logger.GetInstance().Log($"{player.Name} used {activeHealer.HealAbilityName} and healed for {healAmount} HP (Current HP: {player.Health}/{player.MaxHealth})");
-                        }
-                        else
-                        {
-                            Console.WriteLine("You fled from the battle!");
-                            Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
-                            return;
-                        }
-                        break;
+                            player.UseSpecialAttack(enemy);
+                            Logger.GetInstance().Log($"{player.Name} used {player.SpecialAttackName} on {enemy.Name} (Enemy HP: {enemy.Health})");
+                            break;
 
-                    case "5":
-                        if (player is IHealable)
-                        {
-                            Console.WriteLine("You fled from the battle!");
-                            Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
-                            return;
-                        }
-                        else
-                        {
+                        case "3":
+                            player.IsDefending = true;
+                            Console.WriteLine($"{player.Name} prepares {player.DefendAbilityName}, reducing incoming damage from the next attack by 75%!");
+                            Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% incoming damage reduction)");
+                            break;
+
+                        // Checks if player is IHealable when "4" is pressed
+                        case "4":
+                            if (player is IHealable activeHealer)
+                            {
+                                if (activeHealer.HealUsed)
+                                {
+                                    Console.WriteLine($"{player.Name} has already used {activeHealer.HealAbilityName} this battle! Choose another action.");
+                                    continue;
+                                }
+
+                                healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
+                                activeHealer.Heal(healAmount);
+                                Logger.GetInstance().Log($"{player.Name} used {activeHealer.HealAbilityName} and healed for {healAmount} HP (Current HP: {player.Health}/{player.MaxHealth})");
+                            }
+                            else
+                            {
+                                Console.WriteLine("You fled from the battle!");
+                                Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
+                                return;
+                            }
+                            break;
+
+                        case "5":
+                            if (player is IHealable)
+                            {
+                                Console.WriteLine("You fled from the battle!");
+                                Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
+                                return;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Invalid choice. You hesitated and lost your turn!");
+                            }
+                            break;
+
+                        default:
                             Console.WriteLine("Invalid choice. You hesitated and lost your turn!");
-                        }
+                            break;
+                    }
+
+                    // Updated check if enemy is defeated uses IsAlive property instead of Health > 0
+                    if (!enemy.IsAlive)
+                    {
+                        Console.WriteLine($"\nVictory! {enemy.Name} has been defeated!");
+                        Logger.GetInstance().Log($"Victory! {player.Name} defeated {enemy.Name}");
                         break;
+                    }
 
-                    default:
-                        Console.WriteLine("Invalid choice. You hesitated and lost your turn!");
+                    // Enemy's turn to attack
+                    Console.WriteLine($"\n[Enemy Turn]");
+                    int hpBefore = player.Health;
+                    bool wasDefending = player.IsDefending;
+
+                    if (!enemy.IsSpecialOnCooldown)
+                    {
+                        enemy.UseSpecialAttack(player);
+                    }
+                    else
+                    {
+                        enemy.UseNormalAttack(player);
+                    }
+
+                    int actualDamageTaken = hpBefore - player.Health;
+
+                    if (wasDefending)
+                    {
+                        // Estimate raw damage before the 75% reduction (minimum 1)
+                        int rawDamage = Math.Max(1, actualDamageTaken * 4);
+                        int reducedBy = Math.Max(0, rawDamage - actualDamageTaken);
+
+                        Console.WriteLine($"{player.Name}'s {player.DefendAbilityName} reduced the damage by {reducedBy} (took {actualDamageTaken} damage instead)!");
+                        Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+                    }
+                    else
+                    {
+                        Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+                    }
+
+                    // Updated check if player is defeated uses IsAlive property instead of Health > 0
+                    if (!player.IsAlive)
+                    {
+                        Console.WriteLine($"\nDefeat! {player.Name} has fallen in battle...");
+                        Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
                         break;
+                    }
+
+                    // Tick cooldowns once per completed round
+                    player.TickSpecialCooldown();
+                    enemy.TickSpecialCooldown();
                 }
 
-                // Updated check if enemy is defeated uses IsAlive property instead of Health > 0
-                if (!enemy.IsAlive)
+                // Award XP after the battle loop ends if the hero won
+                if (player.IsAlive && !enemy.IsAlive)
                 {
-                    Console.WriteLine($"\nVictory! {enemy.Name} has been defeated!");
-                    Logger.GetInstance().Log($"Victory! {player.Name} defeated {enemy.Name}");
-                    break;
+                    int xpReward = enemy.MaxHealth; // Goblin = 60, Skeleton = 85, Dragon = 135
+                    player.GainExperience(xpReward);
+                    Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
+
+                    // Restore HP after victory so the hero is ready for the next fight
+                    player.Health = player.MaxHealth;
+                    Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
                 }
-
-                // Enemy's turn to attack
-                Console.WriteLine($"\n[Enemy Turn]");
-                int hpBefore = player.Health;
-                bool wasDefending = player.IsDefending;
-
-                if (!enemy.IsSpecialOnCooldown)
-                {
-                    enemy.UseSpecialAttack(player);
-                }
-                else
-                {
-                    enemy.UseNormalAttack(player);
-                }
-
-                int actualDamageTaken = hpBefore - player.Health;
-
-                if (wasDefending)
-                {
-                    // Estimate raw damage before the 75% reduction (minimum 1)
-                    int rawDamage = Math.Max(1, actualDamageTaken * 4);
-                    int reducedBy = Math.Max(0, rawDamage - actualDamageTaken);
-
-                    Console.WriteLine($"{player.Name}'s {player.DefendAbilityName} reduced the damage by {reducedBy} (took {actualDamageTaken} damage instead)!");
-                    Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} damage, Player HP: {player.Health})");
-                }
-                else
-                {
-                    Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} damage, Player HP: {player.Health})");
-                }
-
-                // Updated check if player is defeated uses IsAlive property instead of Health > 0
-                if (!player.IsAlive)
-                {
-                    Console.WriteLine($"\nDefeat! {player.Name} has fallen in battle...");
-                    Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
-                    break;
-                }
-
-                // Tick cooldowns once per completed round
-                player.TickSpecialCooldown();
-                enemy.TickSpecialCooldown();
             }
-
-            // Award XP after the battle loop ends if the hero won
-            if (player.IsAlive && !enemy.IsAlive)
+            catch (GameException.InvalidBattleActionException ex)
             {
-                int xpReward = enemy.MaxHealth; // Goblin = 60, Skeleton = 85, Dragon = 135
-                player.GainExperience(xpReward);
-                Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
-
-                // Restore HP after victory so the hero is ready for the next fight
-                player.Health = player.MaxHealth;
-                Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
+                Console.WriteLine($"\n[Error]: {ex.Message}");
+                Logger.GetInstance().Log($"InvalidBattleActionException: {ex.Message}");
             }
         }
 
