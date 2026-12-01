@@ -10,7 +10,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Singleton logger that writes timestamped application and battle events to a log file.
     /// </summary>
-    internal class Logger
+    public class Logger
     {
         private static Logger instance;
         private static readonly string logPath = "log.txt";

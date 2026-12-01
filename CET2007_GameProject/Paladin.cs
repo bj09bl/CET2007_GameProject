@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Paladin hero focussed on being a tanky character with high defense and health.
     /// </summary>
-    internal class Paladin : Character, IHealable
+    public class Paladin : Character, IHealable
     {
         public Paladin(int id, string name) : base(id, name, health: 60, attackPower: 13, defencePower: 8)
         {

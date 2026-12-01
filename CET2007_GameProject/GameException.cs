@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace CET2007_GameProject
 {
-    internal class GameException
+    public class GameException
     {
         // Custom exception for invalid character selection for out of bounds menu index
         public class InvalidCharacterSelectionException : Exception

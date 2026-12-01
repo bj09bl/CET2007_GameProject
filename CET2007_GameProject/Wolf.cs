@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Level 1 Wolf enemy.
     /// </summary>
-    internal class Wolf : Character
+    public class Wolf : Character
     {
         public Wolf(int id, string name = "Scrawny Wolf") : base(id, name, health: 50, attackPower: 13, defencePower: 4)
         {

@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Wizard hero focused on being a glass cannon with high damage and low health and defense.
     /// </summary>
-    internal class Wizard : Character, IHealable
+    public class Wizard : Character, IHealable
     {
         public Wizard(int id, string name) : base(id, name, health: 50, attackPower: 17, defencePower: 4)
         {

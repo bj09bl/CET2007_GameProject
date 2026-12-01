@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Level 3 Skeleton enemy.
     /// </summary>
-    internal class Skeleton : Character
+    public class Skeleton : Character
     {
         public Skeleton(int id, string name = "Skeleton Warrior") : base(id, name, health: 85, attackPower: 16, defencePower: 7)
         {

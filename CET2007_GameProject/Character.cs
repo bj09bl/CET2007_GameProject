@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Represents a base game character with core stats, handling damage calculation and special abilities.
     /// </summary>
-    internal class Character
+    public class Character
     {
         // === Core Identity & Stats ===
         public int Id { get; private set; }

@@ -11,7 +11,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Handles saving, loading, and deleting character roster data in JSON format with error logging.
     /// </summary>
-    internal class FileManager
+    public class FileManager
     {
         private readonly Logger logger;
         private readonly string filePath = "roster.json";

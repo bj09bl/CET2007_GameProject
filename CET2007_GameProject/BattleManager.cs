@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Handles turn-based 1v1 combat between a player hero and an enemy, including actions, cooldowns, logging, and post-battle rewards.
     /// </summary>
-    internal class BattleManager
+    public class BattleManager
     {
         /// <summary>
         /// Starts and executes a turn-based battle loop until victory, defeat, or exit.

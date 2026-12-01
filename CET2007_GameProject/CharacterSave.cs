@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Serializable character's stats and level/XP progression for JSON persistence.
     /// </summary>
-    internal class CharacterSave
+    public class CharacterSave
     {
         public int Id { get; set; }
         public string Name { get; set; }

@@ -10,7 +10,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Level 5 Demon enemy.
     /// </summary>
-    internal class Demon : Character
+    public class Demon : Character
     {
         public Demon(int id, string name = "Demon Knight") : base(id, name, health: 130, attackPower: 21, defencePower: 12)
         {

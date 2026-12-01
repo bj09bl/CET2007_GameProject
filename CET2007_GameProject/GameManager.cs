@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Manages hero and enemy rosters, saved progress restoration, searching, sorting, and roster inspection menus.
     /// </summary>
-    internal class GameManager
+    public class GameManager
     {
         /// <summary>
         /// Gets or sets the list of playable hero characters.

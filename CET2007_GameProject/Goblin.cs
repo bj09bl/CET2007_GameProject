@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Level 1 Goblin enemy.
     /// </summary>
-    internal class Goblin : Character
+    public class Goblin : Character
     {
         public Goblin(int id, string name = "Goblin Scout") : base(id, name, health: 55, attackPower: 14, defencePower: 5)
         {

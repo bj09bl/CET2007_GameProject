@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// a Level 5 Lich enemy.
     /// </summary>
-    internal class Lich : Character
+    public class Lich : Character
     {
         public Lich(int id, string name = "Undead Sorceror") : base(id, name, health: 120, attackPower: 19, defencePower: 10)
         {

@@ -9,7 +9,7 @@ namespace CET2007_GameProject
     /// <summary>
     /// Defines healing capability and per-battle heal tracking for characters that can heal.
     /// </summary>
-    internal interface IHealable
+    public interface IHealable
     {
         /// <summary>
         /// Gets the maximum health cap used to prevent healing beyond the character's maximum health.
