@@ -52,6 +52,7 @@
     <Compile Include="Test_LinearSearchByName.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="CharacterDamageTests.cs" />
+    <Compile Include="RosterSearchAndSortTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
