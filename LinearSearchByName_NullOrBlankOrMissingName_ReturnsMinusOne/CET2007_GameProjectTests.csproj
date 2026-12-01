@@ -54,6 +54,7 @@
     <Compile Include="CharacterDamageTests.cs" />
     <Compile Include="RosterSearchAndSortTests.cs" />
     <Compile Include="FileManagerTests.cs" />
+    <Compile Include="CharacterStateTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
