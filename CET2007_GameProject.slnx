@@ -1,4 +1,4 @@
 <Solution>
   <Project Path="CET2007_GameProject/CET2007_GameProject.csproj" Id="175ac6bc-e5ca-410d-b507-1df93fd7c529" />
-  <Project Path="LinearSearchByName_NullOrBlankOrMissingName_ReturnsMinusOne/LinearSearchByName_NullOrBlankOrMissingName_ReturnsMinusOne.csproj" Id="63acad59-06a4-48d4-b627-ec27bb870218" />
+  <Project Path="LinearSearchByName_NullOrBlankOrMissingName_ReturnsMinusOne/CET2007_GameProjectTests.csproj" Id="63acad59-06a4-48d4-b627-ec27bb870218" />
 </Solution>
