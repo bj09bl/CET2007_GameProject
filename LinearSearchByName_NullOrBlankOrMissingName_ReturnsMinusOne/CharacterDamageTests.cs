@@ -8,19 +8,15 @@ namespace CET2007_GameProject.Tests
     public class CharacterDamageTests
     {
         [TestMethod]
-        public void TakeDamage_WhenDefending_ReducesDamageToQuarterWithMinimumOne()
+        public void TakeDamage_WhenDefending_ReducesDamageAndResetsFlag()
         {
             Character defender = new Paladin(1, "Holy Paladin");
-            defender.Health = defender.MaxHealth;
+            defender.Health = 50;
             defender.IsDefending = true;
 
-            int incomingDamage = 20;
-            int expectedDamageTaken = Math.Max(1, (int)Math.Round(incomingDamage * 0.25));
-            int expectedHealth = defender.Health - expectedDamageTaken;
+            defender.TakeDamage(20);
 
-            defender.TakeDamage(incomingDamage);
-
-            Assert.AreEqual(expectedHealth, defender.Health);
+            Assert.AreEqual(45, defender.Health);
             Assert.IsFalse(defender.IsDefending);
         }
     }

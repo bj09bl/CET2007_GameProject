@@ -9,7 +9,7 @@ namespace CET2007_GameProject.Tests
     public class RosterSearchAndSortTests
     {
         [TestMethod]
-        public void BubbleSortByAttackPower_UnsortedRoster_OrdersAscendingByAttackPower()
+        public void BubbleSortByAttackPower_UnsortedRoster_OrdersDescendingByAttackPower()
         {
             GameManager gameManager = new GameManager();
             List<Character> roster = gameManager.EnemyRoster;
@@ -18,25 +18,19 @@ namespace CET2007_GameProject.Tests
 
             for (int i = 0; i < roster.Count - 1; i++)
             {
-                Assert.IsTrue(
-                    roster[i].AttackPower >= roster[i + 1].AttackPower,
-                    $"Expected {roster[i].Name} (Atk {roster[i].AttackPower}) >= {roster[i + 1].Name} (Atk {roster[i + 1].AttackPower})"
-                );
+                Assert.IsTrue(roster[i].AttackPower >= roster[i + 1].AttackPower);
             }
         }
 
         [TestMethod]
-        public void LinearSearchById_ExistingAndMissingIds_ReturnsExpectedIndex()
+        public void LinearSearchById_ExistingAndMissingId_ReturnsExpectedIndex()
         {
             GameManager gameManager = new GameManager();
             List<Character> roster = gameManager.EnemyRoster;
-            int expectedFirstId = roster[0].Id;
+            int firstId = roster[0].Id;
 
-            int foundIndex = gameManager.LinearSearchById(roster, expectedFirstId);
-            int missingIndex = gameManager.LinearSearchById(roster, -1);
-
-            Assert.AreEqual(0, foundIndex);
-            Assert.AreEqual(-1, missingIndex);
+            Assert.AreEqual(0, gameManager.LinearSearchById(roster, firstId));
+            Assert.AreEqual(-1, gameManager.LinearSearchById(roster, -1));
         }
     }
 }
