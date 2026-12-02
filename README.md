@@ -1,15 +1,15 @@
 # CET2007_GameProject
 
-A C# console turn-based game, demonstrating object-oriented programming, roster management, searching and sorting algorithms, JSON persistence, and event logging.
+Made by: Liam Darby
 
-## Features
-- **Character & Enemy Rosters:** Hero classes (`Paladin`, `Rogue`, `Wizard`) alongside enemy classes across tiers (`Wolf`, `Goblin`, `Spider`, `Skeleton`, `Orc`, `Golem`, `Lich`, `Giant`, `Demon`, `Dragon`).
-- **OOP & Interfaces:** Base `Character` class with inheritance, polymorphism, encapsulation, and the `IHealable` interface for healing characters.
-- **Turn-Based Combat (`BattleManager`):** Normal attacks, special abilities with cooldowns, healing for `IHealable` heroes, and battle logging via a Singleton `Logger`.
-- **Search & Sorting (`GameManager`):** Linear search by ID or name and bubble sort algorithms (by attack power, max HP, defence power, and name), paired with roster inspection.
-- **Data Persistence (`FileManager` & `CharacterSave`):** Saves and loads hero progression/rosters to JSON with error handling.
+A C# turn-based console game where you pick a hero, fight enemies, and level up.
 
 ## How to Run
-1. Open the solution in **Visual Studio**.
-2. Build and run `CET2007_GameProject`.
-3. Use the console menu to inspect/search/sort rosters, start battles, or manage saved progress.
+1. Open the .slnx solution file in **Visual Studio**.
+2. Build and run CET2007_GameProject.
+
+## Features & Design Choices
+- **Characters & Roster:** Heroes (Paladin, Rogue, Wizard) and enemies inherit from the Character base class so stats and basic actions stay consistent while each one can override its own attacks, special moves, and damage types. IHealable is kept as a separate interface so only healing classes like Paladin and Wizard get healing actions.
+- **Combat & Logging:** BattleManager runs turns, special move cooldowns, defending damage reduction, and level-up rewards. Logger uses a Singleton design pattern so everything writes to one log file without passing a logger around everywhere.
+- **Search & Sorting:** GameManager uses linear search (by ID or name) and bubble sort on character lists, which is easy to follow and more than fast enough for the roster size.
+- **Saving & Loading:** FileManager uses CharacterSave to save and load character data as JSON, with error handling if a file is missing or broken.
