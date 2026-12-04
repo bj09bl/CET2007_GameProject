@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Represents a base game character with core stats, handling damage calculation and special abilities.
+    /// Represents a game character with core stats, handling damage calculation, abilities, progression, and formatting.
     /// </summary>
-    public class Character
+    public class Character : IHealable
     {
         // === Core Identity & Stats ===
         public int Id { get; private set; }
@@ -29,10 +29,10 @@ namespace CET2007_GameProject
         public int ExperienceToNextLevel { get; set; } = 75;
 
         // Controls whether XP progress is shown when formatting this character
-        public virtual bool ShowExperience => true;
+        public bool ShowExperience { get; set; } = true;
 
-        // Gets a description of the character's role or abilities, to be overridden by subclasses
-        public virtual string Description => string.Empty;
+        // Gets or sets a description of the character's role or abilities
+        public string Description { get; set; } = string.Empty;
 
         // === Battle State & Cooldowns ===
         // Tracks remaining turns before the special ability can be used again (0 = ready)
@@ -41,41 +41,43 @@ namespace CET2007_GameProject
         // Helper so menus and battle checks stay readable
         public bool IsSpecialOnCooldown => SpecialCooldownRemaining > 0;
 
-        // returns true as long as Health is above 0
+        // Returns true as long as Health is above 0
         public bool IsAlive => Health > 0;
 
         // === Attack & Ability Metadata ===
-        /// <summary>Gets the name of the character's normal attack.</summary>
-        public virtual string NormalAttackName => "Normal Attack";
-        public virtual string NormalDamageType => "slash";
-        public virtual string NormalAttackPrefix => $"{Name} attacks with ";
-        public virtual string NormalAttackPreposition => " at";
+        /// <summary>Gets or sets the name of the character's normal attack.</summary>
+        public string NormalAttackName { get; set; } = "Normal Attack";
+        public string NormalDamageType { get; set; } = "slash";
+        public string NormalAttackPrefix { get; set; }
+        public string NormalAttackPreposition { get; set; } = " at";
 
-        /// <summary>Gets the name of the character's unique special attack.</summary>
-        public virtual string SpecialAttackName => "Special Attack";
-        public virtual string SpecialDamageType => "slash";
+        /// <summary>Gets or sets the name of the character's unique special attack.</summary>
+        public string SpecialAttackName { get; set; } = "Special Attack";
+        public string SpecialDamageType { get; set; } = "slash";
 
-        /// <summary>Gets the damage multiplier for the character's unique special attack.</summary>
-        public virtual double SpecialDamageMultiplier => 1.0;
-        public virtual string SpecialAttackPrefix => $"{Name} uses ";
-        public virtual string SpecialAttackPreposition => " on";
+        /// <summary>Gets or sets the damage multiplier for the character's unique special attack.</summary>
+        public double SpecialDamageMultiplier { get; set; } = 1.0;
+        public string SpecialAttackPrefix { get; set; }
+        public string SpecialAttackPreposition { get; set; } = " on";
 
-        /// <summary>Gets the verb phrase used when healing.</summary>
-        public virtual string HealVerbPhrase => "heals for";
-
-        /// <summary>
-        /// Gets the display name of this character's defensive action.
-        /// </summary>
-        public virtual string DefendAbilityName => "Defend";
+        /// <summary>Gets or sets the display name of this character's defensive action.</summary>
+        public string DefendAbilityName { get; set; } = "Defend";
 
         /// <summary>
         /// Gets or sets whether this character is currently bracing against the next incoming attack.
         /// </summary>
         public bool IsDefending { get; set; }
 
+        // === Healing / IHealable Support ===
+        // Controls whether this character can use healing actions in battle
+        public bool CanHeal { get; set; } = false;
+        public string HealAbilityName { get; set; } = "Heal";
+        public string HealVerbPhrase { get; set; } = "heals for";
+        public bool HealUsed { get; set; } = false;
+
         // === Constructor ===
         /// <summary>
-        /// Initializes a new instance of the Character class with placeholder stats.
+        /// Initializes a new instance of the Character class with base stats and default attack text.
         /// </summary>
         public Character(int id, string name, int health, int attackPower, int defencePower)
         {
@@ -85,16 +87,18 @@ namespace CET2007_GameProject
             MaxHealth = health;
             AttackPower = attackPower;
             DefencePower = defencePower;
+            NormalAttackPrefix = $"{name} attacks with ";
+            SpecialAttackPrefix = $"{name} uses ";
         }
 
         // === Cooldown & Damage Methods ===
         // Resets at the start of a fight
-        public virtual void ResetSpecialAbility()
+        public void ResetSpecialAbility()
         {
             SpecialCooldownRemaining = 0;
         }
 
-        public virtual void TickSpecialCooldown()
+        public void TickSpecialCooldown()
         {
             if (SpecialCooldownRemaining > 0)
             {
@@ -105,7 +109,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Applies final calculated damage to the character.
         /// </summary>
-        public virtual void TakeDamage(int damage)
+        public void TakeDamage(int damage)
         {
             if (damage < 1) damage = 1; // Minimum 1 damage
 
@@ -121,32 +125,62 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
+        /// Executes a healing ability once per battle if the character can heal.
+        /// </summary>
+        public void Heal(int amount)
+        {
+            if (!CanHeal)
+            {
+                Console.WriteLine($"{Name} cannot use healing abilities.");
+                return;
+            }
+
+            if (HealUsed)
+            {
+                Console.WriteLine($"{Name} has already used {HealAbilityName} this battle!");
+                return;
+            }
+
+            HealUsed = true;
+            UseHealAbility(HealAbilityName, amount);
+        }
+
+        /// <summary>
         /// Applies clamped healing to the character and prints the healing message.
         /// </summary>
-        protected void UseHealAbility(string abilityName, int amount)
+        public void UseHealAbility(string abilityName, int amount)
         {
             int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} uses {abilityName} and {HealVerbPhrase} {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
         }
 
+        /// <summary>
+        /// Resets once-per-battle healing usage between fights.
+        /// </summary>
+        public void ResetHeal()
+        {
+            HealUsed = false;
+        }
+
         // === Combat Actions ===
         /// <summary>Calculates normal attack damage against a target before performing the attack.</summary>
-        public virtual int CalculateNormalDamage(Character target)
+        public int CalculateNormalDamage(Character target)
         {
             int damage = AttackPower - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 
         /// <summary>Executes a normal attack against a target character.</summary>
-        public virtual void UseNormalAttack(Character target)
+        public void UseNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            ApplyColorToAttack(NormalAttackPrefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
+            string prefix = string.IsNullOrEmpty(NormalAttackPrefix) ? $"{Name} attacks with " : NormalAttackPrefix;
+            ApplyColorToAttack(prefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
         }
 
         /// <summary>Calculates special ability damage against a target before casting.</summary>
-        public virtual int CalculateSpecialDamage(Character target)
+        public int CalculateSpecialDamage(Character target)
         {
             int rawDamage = (int)Math.Round(AttackPower * SpecialDamageMultiplier);
             int damage = rawDamage - target.DefencePower;
@@ -156,7 +190,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Executes a special attack against a target character.
         /// </summary>
-        public virtual void UseSpecialAttack(Character target)
+        public void UseSpecialAttack(Character target)
         {
             if (IsSpecialOnCooldown)
             {
@@ -166,14 +200,15 @@ namespace CET2007_GameProject
 
             SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
-            ApplyColorToAttack(SpecialAttackPrefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
+            string prefix = string.IsNullOrEmpty(SpecialAttackPrefix) ? $"{Name} uses " : SpecialAttackPrefix;
+            ApplyColorToAttack(prefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
         }
 
         // === Progression Methods ===
         /// <summary>
         /// Adds experience points and triggers level-ups whenever the xp threshold is met.
         /// </summary>
-        public virtual void GainExperience(int amount)
+        public void GainExperience(int amount)
         {
             if (amount <= 0) return;
 
@@ -190,7 +225,7 @@ namespace CET2007_GameProject
         /// <summary>
         /// Increases the character's level, permanently boosts stats, restores health, and raises the next XP threshold.
         /// </summary>
-        public virtual void LevelUp()
+        public void LevelUp()
         {
             Level++;
             MaxHealth += 10;
@@ -220,20 +255,20 @@ namespace CET2007_GameProject
         /// <summary>
         /// Returns detailed roster information including level, XP, stats, and abilities.
         /// </summary>
-        public virtual string GetRosterDetails()
+        public string GetRosterDetails()
         {
             string xpText = ShowExperience ? $" | XP: {Experience,3}/{ExperienceToNextLevel,-3}" : "";
             string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAttackName} (1/battle)";
 
-            if (this is IHealable healer)
+            if (CanHeal)
             {
-                details += $" | Heal: {healer.HealAbilityName}";
+                details += $" | Heal: {HealAbilityName}";
             }
 
             return details;
         }
 
-        public virtual void DisplayDetails()
+        public void DisplayDetails()
         {
             Console.WriteLine();
             Console.WriteLine("--------------------------------------------------");
@@ -255,10 +290,10 @@ namespace CET2007_GameProject
             Console.WriteLine($" Normal Attack:  {NormalAttackName} ({NormalDamageType})");
             Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, {SpecialDamageMultiplier}x DMG, 3-turn CD)");
 
-            if (this is IHealable healable)
+            if (CanHeal)
             {
-                string healStatus = healable.HealUsed ? "Used" : "Available";
-                Console.WriteLine($" Heal Ability:   {healable.HealAbilityName} ({healStatus})");
+                string healStatus = HealUsed ? "Used" : "Available";
+                Console.WriteLine($" Heal Ability:   {HealAbilityName} ({healStatus})");
             }
 
             Console.WriteLine("--------------------------------------------------");

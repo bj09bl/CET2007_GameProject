@@ -8,7 +8,7 @@ using static CET2007_GameProject.GameException;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Entry point for the console RPG, presenting the main menu and coordinating roster, battle, and save actions.
+    /// Entry point for the console game, contains the main menu and roster, battle, and save actions.
     /// </summary>
     internal class Program
     {
@@ -174,7 +174,7 @@ namespace CET2007_GameProject
             }
         }
         /// <summary>
-        /// Pauses console execution until a key is pressed before returning to the menu.
+        /// Pauses console until a key is pressed.
         /// </summary>
         private static void PauseForMenu()
         {

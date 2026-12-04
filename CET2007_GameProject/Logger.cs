@@ -28,7 +28,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Appends a timestamped message to the log file and handles file write errors safely.
+        /// Appends a timestamped message to the log file and handles file write errors.
         /// </summary>
         public void Log(string message)
         {

@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Defines healing capability and per-battle heal tracking for characters that can heal.
+    /// Defines whether the character has the ability to heal and tracks healing per battle.
     /// </summary>
     public interface IHealable
     {
         /// <summary>
-        /// Gets the maximum health cap used to prevent healing beyond the character's maximum health.
+        /// Gets the maximum health cap to prevent healing above the character's maximum health.
         /// </summary>
         int MaxHealth { get; }
 

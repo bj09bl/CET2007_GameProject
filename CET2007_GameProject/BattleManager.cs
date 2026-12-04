@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Handles turn-based 1v1 combat between a player hero and an enemy, including actions, cooldowns, logging, and post-battle rewards.
+    /// Handles turn-based 1v1 combat between a player hero and an enemy, including actions, cooldowns, logging, and victory rewards.
     /// </summary>
     public class BattleManager
     {
         /// <summary>
-        /// Starts and executes a turn-based battle loop until victory, defeat, or exit.
+        /// Starts the turn-based battle loop until victory, defeat, or exit.
         /// </summary>
         public void StartBattle(Character player, Character enemy)
         {
@@ -44,11 +44,11 @@ namespace CET2007_GameProject
                     PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
                     PrintDefendRow(3, player.DefendAbilityName, defendStatus);
 
-                    // Only displays if the character implements IHealable
-                    if (player is IHealable healer)
+                    // Only displays if the character can heal
+                    if (player.CanHeal)
                     {
-                        string healUses = healer.HealUsed ? "(0/1)" : "(1/1)";
-                        PrintHealRow(4, healer.HealAbilityName, healAmount, healUses);
+                        string healUses = player.HealUsed ? "(0/1)" : "(1/1)";
+                        PrintHealRow(4, player.HealAbilityName, healAmount, healUses);
                         Console.WriteLine("5) Quit Battle");
                     }
                     else
@@ -86,19 +86,19 @@ namespace CET2007_GameProject
                             Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% incoming damage reduction)");
                             break;
 
-                        // Checks if player is IHealable when "4" is pressed
+                        // Checks if player can heal when "4" is pressed
                         case "4":
-                            if (player is IHealable activeHealer)
+                            if (player.CanHeal)
                             {
-                                if (activeHealer.HealUsed)
+                                if (player.HealUsed)
                                 {
-                                    Console.WriteLine($"{player.Name} has already used {activeHealer.HealAbilityName} this battle! Choose another action.");
+                                    Console.WriteLine($"{player.Name} has already used {player.HealAbilityName} this battle! Choose another action.");
                                     continue;
                                 }
 
                                 healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
-                                activeHealer.Heal(healAmount);
-                                Logger.GetInstance().Log($"{player.Name} used {activeHealer.HealAbilityName} and healed for {healAmount} HP (Current HP: {player.Health}/{player.MaxHealth})");
+                                player.Heal(healAmount);
+                                Logger.GetInstance().Log($"{player.Name} used {player.HealAbilityName} and healed for {healAmount} HP (Current HP: {player.Health}/{player.MaxHealth})");
                             }
                             else
                             {
@@ -109,7 +109,7 @@ namespace CET2007_GameProject
                             break;
 
                         case "5":
-                            if (player is IHealable)
+                            if (player.CanHeal)
                             {
                                 Console.WriteLine("You fled from the battle!");
                                 Logger.GetInstance().Log($"{player.Name} fled from battle against {enemy.Name}");
@@ -126,7 +126,7 @@ namespace CET2007_GameProject
                             break;
                     }
 
-                    // Updated check if enemy is defeated uses IsAlive property instead of Health > 0
+                    // Updated check if enemy is defeated uses IsAlive instead of Health > 0
                     if (!enemy.IsAlive)
                     {
                         Console.WriteLine($"\nVictory! {enemy.Name} has been defeated!");
@@ -136,7 +136,7 @@ namespace CET2007_GameProject
 
                     HandleEnemyTurn(player, enemy);
 
-                    // Updated check if player is defeated uses IsAlive property instead of Health > 0
+                    // Updated check if player is defeated uses IsAlive instead of Health > 0
                     if (!player.IsAlive)
                     {
                         Console.WriteLine($"\nDefeat! {player.Name} has fallen in battle...");
@@ -144,12 +144,12 @@ namespace CET2007_GameProject
                         break;
                     }
 
-                    // Tick cooldowns once per completed round
+                    // Ticks cooldowns once per completed round
                     player.TickSpecialCooldown();
                     enemy.TickSpecialCooldown();
                 }
 
-                // Award XP after the battle loop ends if the hero won
+                // Awards XP after the battle loop ends if the hero won
                 if (player.IsAlive && !enemy.IsAlive)
                 {
                     HandleVictoryRewards(player, enemy);
@@ -163,16 +163,13 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Resets combat states, cooldowns, and enemy health, then logs the start of the battle.
+        /// Resets defensive state, special ability cooldowns, enemy health, then logs the start of the battle.
         /// </summary>
         private static void ResetBattleState(Character player, Character enemy)
         {
             player.ResetSpecialAbility();
             player.IsDefending = false;
-            if (player is IHealable startHealer)
-            {
-                startHealer.ResetHeal();
-            }
+            player.ResetHeal();
 
             enemy.ResetSpecialAbility();
             enemy.IsDefending = false;
@@ -184,7 +181,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Runs the enemy's attack and outputs and logs damage taken and defensive mitigation.
+        /// Simple AI for the enemy's turn, handling attacks and logging damage.
         /// </summary>
         private static void HandleEnemyTurn(Character player, Character enemy)
         {
@@ -219,7 +216,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Awards XP, logs progression, and restores the winning hero to full health after a victory.
+        /// Awards and logs XP, and restores the winning hero to full health after a victory.
         /// </summary>
         private static void HandleVictoryRewards(Character player, Character enemy)
         {
@@ -233,7 +230,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Prints a formatted, color-coded attack option row in the battle action menu.
+        /// Prints a color-coded attack option row in the battle action menu based on damage type. 
         /// </summary>
         private static void PrintActionRow(
             int optionNumber,
@@ -257,7 +254,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Prints a formatted, cyan-highlighted defend option row in the battle action menu.
+        /// Prints a cyan-highlighted defend option row in the battle action menu.
         /// </summary>
         private static void PrintDefendRow(
             int optionNumber,
@@ -278,7 +275,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Prints a formatted, green-highlighted healing option row in the battle action menu.
+        /// Prints a green-highlighted healing option row in the battle action menu.
         /// </summary>
         private static void PrintHealRow(
             int optionNumber,

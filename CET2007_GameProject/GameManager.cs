@@ -36,12 +36,7 @@ namespace CET2007_GameProject
         /// </summary>
         public void ResetHeroRoster()
         {
-            HeroRoster = new List<Character>
-            {
-                new Paladin(1, "Holy Paladin"),
-                new Rogue(2, "Assassin Rogue"),
-                new Wizard(3, "Fire Wizard")
-            };
+            HeroRoster = CharacterFactory.CreateDefaultHeroes();
         }
 
         /// <summary>
@@ -49,26 +44,7 @@ namespace CET2007_GameProject
         /// </summary>
         public void ResetEnemyRoster()
         {
-            EnemyRoster = new List<Character>
-            {
-                // Level 1 Enemies
-                new Wolf(101, "Scrawny Wolf"),
-                new Goblin(102, "Goblin Scout"),
-                new Spider(103, "Cave Spider"),
-
-                // Level 3 Enemies
-                new Skeleton(304, "Skeleton Warrior"),
-                new Orc(305, "Orc Brute"),
-                new Golem(306, "Ice Golem"),
-
-                // Level 5 Enemies
-                new Lich(507, "Undead Sorceror"),
-                new Giant(508, "Hill Giant"),
-                new Demon(509, "Hell Knight"),
-
-                // Level 7 Boss
-                new Dragon(710, "Ancient Dragon")
-            };
+            EnemyRoster = CharacterFactory.CreateDefaultEnemies();
         }
 
         /// <summary>

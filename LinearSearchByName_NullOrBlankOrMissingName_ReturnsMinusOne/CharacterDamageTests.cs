@@ -10,7 +10,7 @@ namespace CET2007_GameProject.Tests
         [TestMethod]
         public void TakeDamage_WhenDefending_ReducesDamageAndResetsFlag()
         {
-            Character defender = new Paladin(1, "Holy Paladin");
+            Character defender = CharacterFactory.CreatePaladin(1, "Holy Paladin");
             defender.Health = 50;
             defender.IsDefending = true;
 
