@@ -23,20 +23,7 @@ namespace CET2007_GameProject
                     throw new GameException.InvalidBattleActionException("Both player and enemy must be valid characters to start a battle.");
                 }
 
-                player.ResetSpecialAbility();
-                player.IsDefending = false;
-                if (player is IHealable startHealer)
-                {
-                    startHealer.ResetHeal();
-                }
-
-                enemy.ResetSpecialAbility();
-                enemy.IsDefending = false;
-                enemy.Health = enemy.MaxHealth;
-
-                Console.WriteLine($"\n=== BATTLE START ===");
-                Console.WriteLine($"{player.Name} vs. {enemy.Name}!");
-                Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
+                ResetBattleState(player, enemy);
 
                 // Updated battle loop condition to use IsAlive instead of Health > 0
                 while (player.IsAlive && enemy.IsAlive)
@@ -147,35 +134,7 @@ namespace CET2007_GameProject
                         break;
                     }
 
-                    // Enemy's turn to attack
-                    Console.WriteLine($"\n[Enemy Turn]");
-                    int hpBefore = player.Health;
-                    bool wasDefending = player.IsDefending;
-
-                    if (!enemy.IsSpecialOnCooldown)
-                    {
-                        enemy.UseSpecialAttack(player);
-                    }
-                    else
-                    {
-                        enemy.UseNormalAttack(player);
-                    }
-
-                    int actualDamageTaken = hpBefore - player.Health;
-
-                    if (wasDefending)
-                    {
-                        // Estimate raw damage before the 75% reduction (minimum 1)
-                        int rawDamage = Math.Max(1, actualDamageTaken * 4);
-                        int reducedBy = Math.Max(0, rawDamage - actualDamageTaken);
-
-                        Console.WriteLine($"{player.Name}'s {player.DefendAbilityName} reduced the damage by {reducedBy} (took {actualDamageTaken} damage instead)!");
-                        Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} damage, Player HP: {player.Health})");
-                    }
-                    else
-                    {
-                        Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} damage, Player HP: {player.Health})");
-                    }
+                    HandleEnemyTurn(player, enemy);
 
                     // Updated check if player is defeated uses IsAlive property instead of Health > 0
                     if (!player.IsAlive)
@@ -193,13 +152,7 @@ namespace CET2007_GameProject
                 // Award XP after the battle loop ends if the hero won
                 if (player.IsAlive && !enemy.IsAlive)
                 {
-                    int xpReward = enemy.MaxHealth; // Goblin = 60, Skeleton = 85, Dragon = 135
-                    player.GainExperience(xpReward);
-                    Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
-
-                    // Restore HP after victory so the hero is ready for the next fight
-                    player.Health = player.MaxHealth;
-                    Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
+                    HandleVictoryRewards(player, enemy);
                 }
             }
             catch (GameException.InvalidBattleActionException ex)
@@ -207,6 +160,76 @@ namespace CET2007_GameProject
                 Console.WriteLine($"\n[Error]: {ex.Message}");
                 Logger.GetInstance().Log($"InvalidBattleActionException: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Resets combat states, cooldowns, and enemy health, then logs the start of the battle.
+        /// </summary>
+        private static void ResetBattleState(Character player, Character enemy)
+        {
+            player.ResetSpecialAbility();
+            player.IsDefending = false;
+            if (player is IHealable startHealer)
+            {
+                startHealer.ResetHeal();
+            }
+
+            enemy.ResetSpecialAbility();
+            enemy.IsDefending = false;
+            enemy.Health = enemy.MaxHealth;
+
+            Console.WriteLine($"\n=== BATTLE START ===");
+            Console.WriteLine($"{player.Name} vs. {enemy.Name}!");
+            Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
+        }
+
+        /// <summary>
+        /// Runs the enemy's attack and outputs and logs damage taken and defensive mitigation.
+        /// </summary>
+        private static void HandleEnemyTurn(Character player, Character enemy)
+        {
+            Console.WriteLine($"\n[Enemy Turn]");
+            int hpBefore = player.Health;
+            bool wasDefending = player.IsDefending;
+
+            if (!enemy.IsSpecialOnCooldown)
+            {
+                enemy.UseSpecialAttack(player);
+            }
+            else
+            {
+                enemy.UseNormalAttack(player);
+            }
+
+            int actualDamageTaken = hpBefore - player.Health;
+
+            if (wasDefending)
+            {
+                // Estimate raw damage before the 75% reduction (minimum 1)
+                int rawDamage = Math.Max(1, actualDamageTaken * 4);
+                int reducedBy = Math.Max(0, rawDamage - actualDamageTaken);
+
+                Console.WriteLine($"{player.Name}'s {player.DefendAbilityName} reduced the damage by {reducedBy} (took {actualDamageTaken} damage instead)!");
+                Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+            }
+            else
+            {
+                Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+            }
+        }
+
+        /// <summary>
+        /// Awards XP, logs progression, and restores the winning hero to full health after a victory.
+        /// </summary>
+        private static void HandleVictoryRewards(Character player, Character enemy)
+        {
+            int xpReward = enemy.MaxHealth; // xp reward is equal to the enemy's max health
+            player.GainExperience(xpReward);
+            Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
+
+            // Restore HP after victory so the hero is ready for the next fight
+            player.Health = player.MaxHealth;
+            Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
         }
 
         /// <summary>
