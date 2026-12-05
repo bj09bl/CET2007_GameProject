@@ -62,6 +62,7 @@ namespace CET2007_GameProject
             {
                 Description = "A Paladin character with high defense and health.",
                 DefendAbilityName = "Shield Block",
+                DefendDamageType = "blunt",
                 CanHeal = true,
                 HealAbilityName = "Bandage Wounds",
                 HealVerbPhrase = "heals for",
@@ -87,6 +88,7 @@ namespace CET2007_GameProject
             {
                 Description = "A Rogue character with high attack power and low defence power.",
                 DefendAbilityName = "Parry",
+                DefendDamageType = "pierce",
                 NormalDamageType = "pierce",
                 NormalAttackName = "Dagger Slash",
                 NormalAttackPrefix = $"{name} strikes with a ",
@@ -108,6 +110,7 @@ namespace CET2007_GameProject
             {
                 Description = "A Wizard character with low health but powerful damage-dealing spells.",
                 DefendAbilityName = "Mage Armor",
+                DefendDamageType = "ice",
                 CanHeal = true,
                 HealAbilityName = "Potion",
                 HealVerbPhrase = "restores",

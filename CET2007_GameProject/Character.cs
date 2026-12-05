@@ -62,6 +62,7 @@ namespace CET2007_GameProject
 
         /// <summary>Gets or sets the display name of this character's defensive action.</summary>
         public string DefendAbilityName { get; set; } = "Defend";
+        public string DefendDamageType { get; set; } = "blunt";
 
         /// <summary>
         /// Gets or sets whether this character is currently bracing against the next incoming attack.

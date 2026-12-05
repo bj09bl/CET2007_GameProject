@@ -42,7 +42,7 @@ namespace CET2007_GameProject
 
                     PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
                     PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
-                    PrintDefendRow(3, player.DefendAbilityName, defendStatus);
+                    PrintDefendRow(3, player.DefendAbilityName, player.DefendDamageType, defendStatus);
 
                     // Only displays if the character can heal
                     if (player.CanHeal)
@@ -82,7 +82,9 @@ namespace CET2007_GameProject
 
                         case "3":
                             player.IsDefending = true;
-                            Console.WriteLine($"{player.Name} prepares {player.DefendAbilityName}, reducing incoming damage from the next attack by 75%!");
+                            Console.Write($"{player.Name} prepares ");
+                            Character.WriteColored(player.DefendAbilityName, Character.GetDamageColor(player.DefendDamageType));
+                            Console.WriteLine(", reducing incoming damage from the next attack by 75%!");
                             Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% incoming damage reduction)");
                             break;
 
@@ -188,13 +190,19 @@ namespace CET2007_GameProject
             Console.WriteLine($"\n[Enemy Turn]");
             int hpBefore = player.Health;
             bool wasDefending = player.IsDefending;
+            string damageType;
+            int incomingDamage;
 
             if (!enemy.IsSpecialOnCooldown)
             {
+                damageType = enemy.SpecialDamageType;
+                incomingDamage = enemy.CalculateSpecialDamage(player);
                 enemy.UseSpecialAttack(player);
             }
             else
             {
+                damageType = enemy.NormalDamageType;
+                incomingDamage = enemy.CalculateNormalDamage(player);
                 enemy.UseNormalAttack(player);
             }
 
@@ -202,16 +210,18 @@ namespace CET2007_GameProject
 
             if (wasDefending)
             {
-                // Estimate raw damage before the 75% reduction (minimum 1)
-                int rawDamage = Math.Max(1, actualDamageTaken * 4);
-                int reducedBy = Math.Max(0, rawDamage - actualDamageTaken);
+                int reducedBy = Math.Max(0, incomingDamage - actualDamageTaken);
 
-                Console.WriteLine($"{player.Name}'s {player.DefendAbilityName} reduced the damage by {reducedBy} (took {actualDamageTaken} damage instead)!");
-                Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+                Console.Write($"{player.Name}'s ");
+                Character.WriteColored(player.DefendAbilityName, Character.GetDamageColor(player.DefendDamageType));
+                Console.Write($" reduced the damage by {reducedBy} for ");
+                Character.WriteColored($"{actualDamageTaken} {damageType} damage", Character.GetDamageColor(damageType));
+                Console.WriteLine(" instead!");
+                Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} {damageType} damage, Player HP: {player.Health})");
             }
             else
             {
-                Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} damage, Player HP: {player.Health})");
+                Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} {damageType} damage, Player HP: {player.Health})");
             }
         }
 
@@ -254,19 +264,21 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Prints a cyan-highlighted defend option row in the battle action menu.
+        /// Prints a defend option row in the battle action menu with the ability name colored by defend damage type.
         /// </summary>
         private static void PrintDefendRow(
             int optionNumber,
             string abilityName,
+            string defendDamageType,
             string statusText)
         {
             string namePadded = abilityName.PadRight(15);
             string guardText = "-75% dmg".PadRight(8);
             string tagText = $"[{"guard",-7}]";
+            ConsoleColor abilityColor = Character.GetDamageColor(defendDamageType);
 
             Console.Write($"{optionNumber}) ");
-            Character.WriteColored(namePadded, ConsoleColor.Cyan);
+            Character.WriteColored(namePadded, abilityColor);
             Console.Write(" | ");
             Character.WriteColored(guardText, ConsoleColor.Cyan);
             Console.Write(" | ");
