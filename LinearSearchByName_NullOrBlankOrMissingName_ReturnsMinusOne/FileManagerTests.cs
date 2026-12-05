@@ -15,7 +15,7 @@ namespace CET2007_GameProject.Tests
             FileManager fileManager = new FileManager();
             List<Character> roster = new List<Character>
             {
-                new Paladin(1, "Holy Paladin")
+                CharacterFactory.CreatePaladin(1, "Holy Paladin")
             };
 
             fileManager.SaveRoster(roster);

@@ -10,7 +10,7 @@ namespace CET2007_GameProject.Tests
         [TestMethod]
         public void IsAlive_WhenHealthAboveZero_ReturnsTrue()
         {
-            Character character = new Paladin(1, "Holy Paladin");
+            Character character = CharacterFactory.CreatePaladin(1, "Holy Paladin");
             character.Health = 10;
 
             bool isAlive = character.IsAlive;
@@ -21,7 +21,7 @@ namespace CET2007_GameProject.Tests
         [TestMethod]
         public void IsAlive_WhenHealthIsZero_ReturnsFalse()
         {
-            Character character = new Paladin(1, "Holy Paladin");
+            Character character = CharacterFactory.CreatePaladin(1, "Holy Paladin");
             character.Health = 0;
 
             bool isAlive = character.IsAlive;
