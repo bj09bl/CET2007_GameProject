@@ -47,9 +47,6 @@ namespace CET2007_GameProject
         // Shared random generator for combat rolls (1-100)
         private static readonly Random rng = new Random();
 
-        // Crit multiplier when an attack crits (e.g. 1.5x or 2.0x)
-        public double CritMultiplier { get; set; } = 1.5;
-
         // Normal attack dice (default 2d10)
         public int NormalDiceCount { get; set; } = 2;
         public int NormalDiceSides { get; set; } = 10;
@@ -62,24 +59,14 @@ namespace CET2007_GameProject
         public int NormalDiceBonus { get; set; } = 0;
         public int SpecialDiceBonus { get; set; } = 0;
 
-        // Stores the text of the last dice roll for display purposes
-        public string LastDiceRollText { get; private set; } = string.Empty;
-
         // === Attack & Ability Metadata ===
         /// <summary>Gets or sets the name of the character's normal attack.</summary>
         public string NormalAttackName { get; set; } = "Normal Attack";
         public string NormalDamageType { get; set; } = "slash";
-        public string NormalAttackPrefix { get; set; }
-        public string NormalAttackPreposition { get; set; } = " at";
 
         /// <summary>Gets or sets the name of the character's unique special attack.</summary>
         public string SpecialAttackName { get; set; } = "Special Attack";
         public string SpecialDamageType { get; set; } = "slash";
-
-        /// <summary>Gets or sets the damage multiplier for the character's unique special attack.</summary>
-        public double SpecialDamageMultiplier { get; set; } = 1.0;
-        public string SpecialAttackPrefix { get; set; }
-        public string SpecialAttackPreposition { get; set; } = " on";
 
         /// <summary>Gets or sets the display name of this character's defensive action.</summary>
         public string DefendAbilityName { get; set; } = "Defend";
@@ -90,6 +77,15 @@ namespace CET2007_GameProject
         /// </summary>
         public bool IsDefending { get; set; }
 
+        // Action verb used in battle messages (e.g., "uses", "casts")
+        public string NormalActionVerb { get; set; } = "uses";
+        public string SpecialActionVerb { get; set; } = "uses";
+
+        // === Healing Dice ===
+        public int HealDiceCount { get; set; } = 2;
+        public int HealDiceSides { get; set; } = 6;
+        public int HealDiceBonus { get; set; } = 4;
+
         // === Healing / IHealable Support ===
         // Controls whether this character can use healing actions in battle
         public bool CanHeal { get; set; } = false;
@@ -99,7 +95,7 @@ namespace CET2007_GameProject
 
         // === Constructor ===
         /// <summary>
-        /// Initializes a new instance of the Character class with base stats and default attack text.
+        /// Initializes a new instance of the Character class with base stats.
         /// </summary>
         public Character(int id, string name, int health, int attackPower, int defencePower)
         {
@@ -109,8 +105,6 @@ namespace CET2007_GameProject
             MaxHealth = health;
             AttackPower = attackPower;
             DefencePower = defencePower;
-            NormalAttackPrefix = $"{name} attacks with ";
-            SpecialAttackPrefix = $"{name} uses ";
         }
 
         // === Cooldown & Damage Methods ===
@@ -146,6 +140,13 @@ namespace CET2007_GameProject
             if (Health < 0) Health = 0;
         }
 
+        // === Healing Methods ===
+        public int CalculateHealAmount()
+        {
+            int rolled = RollDice(HealDiceCount, HealDiceSides) + HealDiceBonus;
+            return rolled < 1 ? 1 : rolled;
+        }
+
         /// <summary>
         /// Executes a healing ability once per battle if the character can heal.
         /// </summary>
@@ -172,6 +173,11 @@ namespace CET2007_GameProject
         /// </summary>
         public void UseHealAbility(string abilityName, int amount)
         {
+            if (!string.IsNullOrEmpty(LastDiceRollText))
+            {
+                Console.WriteLine($"Dice roll: {LastDiceRollText}");
+            }
+
             int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
             Console.WriteLine($"{Name} uses {abilityName} and {HealVerbPhrase} {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
@@ -200,8 +206,8 @@ namespace CET2007_GameProject
         public void UseNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
-            string prefix = string.IsNullOrEmpty(NormalAttackPrefix) ? $"{Name} attacks with " : NormalAttackPrefix;
-            ExecuteAttack(prefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType, NormalDiceCount, NormalDiceSides);
+            string verb = string.IsNullOrEmpty(NormalActionVerb) ? "uses" : NormalActionVerb;
+            ExecuteAttack(Name, verb, NormalAttackName, target, normalDamage, NormalDamageType, NormalDiceCount, NormalDiceSides);
         }
 
         /// <summary>Calculates special ability damage against a target before casting.</summary>
@@ -227,21 +233,19 @@ namespace CET2007_GameProject
 
             SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
-            string prefix = string.IsNullOrEmpty(SpecialAttackPrefix) ? $"{Name} uses " : SpecialAttackPrefix;
-            ExecuteAttack(prefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType, SpecialDiceCount, SpecialDiceSides);
+            string verb = string.IsNullOrEmpty(SpecialActionVerb) ? "uses" : SpecialActionVerb;
+            ExecuteAttack(Name, verb, SpecialAttackName, target, specialDamage, SpecialDamageType, SpecialDiceCount, SpecialDiceSides);
         }
 
-        /// <summary>
-        /// Rolls for a 10% miss chance or 10% critical hit and returns the adjusted damage.
-        /// Sets isMiss and isCrit flags so the attack message can report the outcome clearly.
-        /// </summary>
+        // Tracks outcome and roll breakdown from the most recent attack/roll
         public bool LastAttackMissed { get; private set; }
         public bool LastAttackCrit { get; private set; }
         public int LastAttackRolledDamage { get; private set; }
+        public string LastDiceRollText { get; private set; } = string.Empty;
 
         private int CalculateHitChance(int baseDamage, int extraCritDiceCount, int extraCritDiceSides)
         {
-            int roll = rng.Next(1, 101);
+            int roll = rng.Next(1, 101); // 1 through 100 inclusive
             LastAttackMissed = false;
             LastAttackCrit = false;
 
@@ -371,7 +375,7 @@ namespace CET2007_GameProject
             }
 
             Console.WriteLine($" Normal Attack:  {NormalAttackName} ({NormalDamageType})");
-            Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, {SpecialDamageMultiplier}x DMG, 3-turn CD)");
+            Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, 3-turn CD)");
 
             if (CanHeal)
             {
@@ -431,9 +435,9 @@ namespace CET2007_GameProject
         /// Rolls hit/crit/miss outcome, prints a color-highlighted attack message, and applies damage if it hits.
         /// </summary>
         public void ExecuteAttack(
-            string prefixText,
+            string attackerName,
+            string actionVerb,
             string abilityName,
-            string prepositionText,
             Character target,
             int damage,
             string damageType,
@@ -444,27 +448,24 @@ namespace CET2007_GameProject
             LastAttackRolledDamage = rolledDamage;
             ConsoleColor color = GetDamageColor(damageType);
 
+            Console.WriteLine($"{attackerName} {actionVerb} {abilityName}.");
+
             if (LastAttackMissed)
             {
-                Console.Write(prefixText);
-                WriteColored(abilityName, color);
-                Console.WriteLine($"{prepositionText} {target.Name}, but it MISSED! (0 damage)");
+                Console.WriteLine($"{attackerName}'s {abilityName} missed {target.Name}. (CRITICAL MISS!)");
                 return;
             }
 
-            // Print the dice roll breakdown before the attack summary line
             if (!string.IsNullOrEmpty(LastDiceRollText))
             {
                 Console.WriteLine($"Dice roll: {LastDiceRollText}");
             }
 
-            string critTag = LastAttackCrit ? " CRITICAL HIT!" : "";
+            string critTag = LastAttackCrit ? " (CRITICAL HIT!)" : "";
 
-            Console.Write(prefixText);
-            WriteColored(abilityName, color);
-            Console.Write($"{prepositionText} {target.Name} for ");
+            Console.Write($"{target.Name} was hit for ");
             WriteColored($"{rolledDamage} {damageType} damage", color);
-            Console.WriteLine($"!{critTag}");
+            Console.WriteLine($".{critTag}");
 
             target.TakeDamage(rolledDamage);
         }

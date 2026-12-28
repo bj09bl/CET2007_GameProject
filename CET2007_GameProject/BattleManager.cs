@@ -36,7 +36,10 @@ namespace CET2007_GameProject
                     int specialMax = (player.SpecialDiceCount * player.SpecialDiceSides) + player.SpecialDiceBonus;
                     string specialDice = $"{specialMin}-{specialMax}";
 
-                    int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
+                    int healMin = player.HealDiceCount + player.HealDiceBonus;
+                    int healMax = (player.HealDiceCount * player.HealDiceSides) + player.HealDiceBonus;
+                    string healRangeText = $"{healMin}-{healMax}";
+
                     string specialUses = "(Ready)";
                     if (player.IsSpecialOnCooldown)
                     {
@@ -63,7 +66,7 @@ namespace CET2007_GameProject
                     if (player.CanHeal)
                     {
                         string healUses = player.HealUsed ? "(0/1)" : "(1/1)";
-                        PrintHealRow(4, player.HealAbilityName, healAmount, healUses);
+                        PrintHealRow(4, player.HealAbilityName, healRangeText, healUses);
                         Console.WriteLine("5) Quit Battle");
                     }
                     else
@@ -113,9 +116,9 @@ namespace CET2007_GameProject
                                     continue;
                                 }
 
-                                healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
-                                player.Heal(healAmount);
-                                Logger.GetInstance().Log($"{player.Name} used {player.HealAbilityName} and healed for {healAmount} HP (Current HP: {player.Health}/{player.MaxHealth})");
+                                int rolledHeal = player.CalculateHealAmount();
+                                player.Heal(rolledHeal);
+                                Logger.GetInstance().Log($"{player.Name} used {player.HealAbilityName} and healed for {rolledHeal} HP (Current HP: {player.Health}/{player.MaxHealth})");
                             }
                             else
                             {
@@ -305,17 +308,17 @@ namespace CET2007_GameProject
         private static void PrintHealRow(
             int optionNumber,
             string abilityName,
-            int healAmount,
+            string healText,
             string usesText)
         {
             string namePadded = abilityName.PadRight(15);
-            string healText = $"+{healAmount} hp".PadRight(8);
+            string healPadded = healText.PadRight(8);
             string tagText = $"[{"heal",-7}]";
 
             Console.Write($"{optionNumber}) ");
             Character.WriteColored(namePadded, ConsoleColor.Green);
             Console.Write(" | ");
-            Character.WriteColored(healText, ConsoleColor.Green);
+            Character.WriteColored(healPadded, ConsoleColor.Green);
             Console.Write(" | ");
             Character.WriteColored(tagText, ConsoleColor.Green);
             Console.WriteLine($" | {usesText}");
