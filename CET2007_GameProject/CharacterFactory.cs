@@ -71,11 +71,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Sword Slash",
                 NormalAttackPrefix = $"{name} swings a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
                 SpecialDamageType = "radiant",
                 SpecialAttackName = "Divine Smite",
                 SpecialAttackPrefix = $"{name} delivers a ",
                 SpecialAttackPreposition = " to",
-                SpecialDamageMultiplier = 1.5
+                SpecialDiceCount = 4,
+                SpecialDiceSides = 8
             };
         }
 
@@ -93,11 +96,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Dagger Slash",
                 NormalAttackPrefix = $"{name} strikes with a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
                 SpecialDamageType = "poison",
                 SpecialAttackName = "Sneak attack",
                 SpecialAttackPrefix = $"{name} executes a ",
                 SpecialAttackPreposition = " on",
-                SpecialDamageMultiplier = 1.65
+                SpecialDiceCount = 5,
+                SpecialDiceSides = 6
             };
         }
 
@@ -119,11 +125,15 @@ namespace CET2007_GameProject
                 NormalAttackName = "Magic Missile",
                 NormalAttackPrefix = $"{name} casts a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 4,
+                NormalDiceSides = 4,
+                NormalDiceBonus = 4, // 4d4 + 4
                 SpecialDamageType = "fire",
                 SpecialAttackName = "Fireball",
                 SpecialAttackPrefix = $"{name} hurls a ",
                 SpecialAttackPreposition = " at",
-                SpecialDamageMultiplier = 1.75
+                SpecialDiceCount = 4,
+                SpecialDiceSides = 10
             };
         }
 
@@ -143,11 +153,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Savage Attack",
                 NormalAttackPrefix = $"{name} lunges with a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 8,
                 SpecialDamageType = "necrotic",
                 SpecialAttackName = "Feral Bite",
                 SpecialAttackPrefix = $"{name} sinks in a ",
                 SpecialAttackPreposition = " on",
-                SpecialDamageMultiplier = 1.4
+                SpecialDiceCount = 3,
+                SpecialDiceSides = 6
             };
         }
 
@@ -165,11 +178,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Frenzied Attack",
                 NormalAttackPrefix = $"{name} unleashes a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 8,
                 SpecialDamageType = "poison",
                 SpecialAttackName = "Acid Arrow",
                 SpecialAttackPrefix = $"{name} executes a ",
                 SpecialAttackPreposition = " on",
-                SpecialDamageMultiplier = 1.45
+                SpecialDiceCount = 3,
+                SpecialDiceSides = 6
             };
         }
 
@@ -187,11 +203,15 @@ namespace CET2007_GameProject
                 NormalAttackName = "Venomous Bite",
                 NormalAttackPrefix = $"{name} strikes with a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 6,
+                NormalDiceBonus = 3, // 2d6 + 3
                 SpecialDamageType = "poison",
                 SpecialAttackName = "Poison Spit",
                 SpecialAttackPrefix = $"{name} launches ",
                 SpecialAttackPreposition = " at",
-                SpecialDamageMultiplier = 1.5
+                SpecialDiceCount = 3,
+                SpecialDiceSides = 6
             };
         }
 
@@ -211,11 +231,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Bone Slash",
                 NormalAttackPrefix = $"{name} slashes with a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
                 SpecialDamageType = "necrotic",
                 SpecialAttackName = "Shadow Strike",
                 SpecialAttackPrefix = $"{name} unleashes a ",
                 SpecialAttackPreposition = " on",
-                SpecialDamageMultiplier = 1.4
+                SpecialDiceCount = 4,
+                SpecialDiceSides = 8
             };
         }
 
@@ -233,11 +256,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Club Smash",
                 NormalAttackPrefix = $"{name} swings a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
                 SpecialDamageType = "blunt",
                 SpecialAttackName = "Crushing Blow",
                 SpecialAttackPrefix = $"{name} delivers a ",
                 SpecialAttackPreposition = " to",
-                SpecialDamageMultiplier = 1.45
+                SpecialDiceCount = 4,
+                SpecialDiceSides = 8
             };
         }
 
@@ -255,11 +281,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Frost Fist",
                 NormalAttackPrefix = $"{name} slams a ",
                 NormalAttackPreposition = " into",
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
                 SpecialDamageType = "ice",
                 SpecialAttackName = "Ice Storm",
                 SpecialAttackPrefix = $"{name} summons an ",
                 SpecialAttackPreposition = " over",
-                SpecialDamageMultiplier = 1.5
+                SpecialDiceCount = 4,
+                SpecialDiceSides = 8
             };
         }
 
@@ -279,11 +308,15 @@ namespace CET2007_GameProject
                 NormalAttackName = "Ray of Sickness",
                 NormalAttackPrefix = $"{name} casts a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 3,
+                NormalDiceSides = 6,
+                NormalDiceBonus = 2, // 3d6 + 2
                 SpecialDamageType = "lightning",
                 SpecialAttackName = "Lightning Bolt",
                 SpecialAttackPrefix = $"{name} calls down a ",
                 SpecialAttackPreposition = " on",
-                SpecialDamageMultiplier = 1.7
+                SpecialDiceCount = 5,
+                SpecialDiceSides = 8
             };
         }
 
@@ -301,11 +334,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Earthquake Stomp",
                 NormalAttackPrefix = $"{name} triggers an ",
                 NormalAttackPreposition = " against",
+                NormalDiceCount = 3,
+                NormalDiceSides = 8,
                 SpecialDamageType = "pierce",
                 SpecialAttackName = "Reckless Charge",
                 SpecialAttackPrefix = $"{name} channels a ",
                 SpecialAttackPreposition = " onto",
-                SpecialDamageMultiplier = 1.55
+                SpecialDiceCount = 5,
+                SpecialDiceSides = 8
             };
         }
 
@@ -323,11 +359,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Flame Blade",
                 NormalAttackPrefix = $"{name} swings a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 3,
+                NormalDiceSides = 8,
                 SpecialDamageType = "radiant",
                 SpecialAttackName = "Sun Beam",
                 SpecialAttackPrefix = $"{name} channels a ",
                 SpecialAttackPreposition = " onto",
-                SpecialDamageMultiplier = 1.65
+                SpecialDiceCount = 5,
+                SpecialDiceSides = 8
             };
         }
 
@@ -347,11 +386,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Jagged Bite",
                 NormalAttackPrefix = $"{name} lashes out with a ",
                 NormalAttackPreposition = " at",
+                NormalDiceCount = 3,
+                NormalDiceSides = 10,
                 SpecialDamageType = "fire",
                 SpecialAttackName = "Dragon Breath",
                 SpecialAttackPrefix = $"{name} unleashes its ",
                 SpecialAttackPreposition = " aimed at",
-                SpecialDamageMultiplier = 1.7
+                SpecialDiceCount = 6,
+                SpecialDiceSides = 8
             };
         }
     }

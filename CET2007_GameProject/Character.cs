@@ -50,6 +50,21 @@ namespace CET2007_GameProject
         // Crit multiplier when an attack crits (e.g. 1.5x or 2.0x)
         public double CritMultiplier { get; set; } = 1.5;
 
+        // Normal attack dice (default 2d10)
+        public int NormalDiceCount { get; set; } = 2;
+        public int NormalDiceSides { get; set; } = 10;
+
+        // Special attack dice (default 4d8)
+        public int SpecialDiceCount { get; set; } = 4;
+        public int SpecialDiceSides { get; set; } = 8;
+
+        // Optional flat bonus added directly to dice rolls (e.g. 4d4 + 4 -> NormalDiceBonus = 4)
+        public int NormalDiceBonus { get; set; } = 0;
+        public int SpecialDiceBonus { get; set; } = 0;
+
+        // Stores the text of the last dice roll for display purposes
+        public string LastDiceRollText { get; private set; } = string.Empty;
+
         // === Attack & Ability Metadata ===
         /// <summary>Gets or sets the name of the character's normal attack.</summary>
         public string NormalAttackName { get; set; } = "Normal Attack";
@@ -174,7 +189,10 @@ namespace CET2007_GameProject
         /// <summary>Calculates normal attack damage against a target before performing the attack.</summary>
         public int CalculateNormalDamage(Character target)
         {
-            int damage = AttackPower - target.DefencePower;
+            int rolledDice = RollDice(NormalDiceCount, NormalDiceSides) + NormalDiceBonus;
+            int statBonus = AttackPower / 4;
+            int rawDamage = rolledDice + statBonus;
+            int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
 
@@ -183,13 +201,15 @@ namespace CET2007_GameProject
         {
             int normalDamage = CalculateNormalDamage(target);
             string prefix = string.IsNullOrEmpty(NormalAttackPrefix) ? $"{Name} attacks with " : NormalAttackPrefix;
-            ExecuteAttack(prefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
+            ExecuteAttack(prefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType, NormalDiceCount, NormalDiceSides);
         }
 
         /// <summary>Calculates special ability damage against a target before casting.</summary>
         public int CalculateSpecialDamage(Character target)
         {
-            int rawDamage = (int)Math.Round(AttackPower * SpecialDamageMultiplier);
+            int rolledDice = RollDice(SpecialDiceCount, SpecialDiceSides) + SpecialDiceBonus;
+            int statBonus = AttackPower / 4;
+            int rawDamage = rolledDice + statBonus;
             int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
@@ -208,7 +228,7 @@ namespace CET2007_GameProject
             SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
             string prefix = string.IsNullOrEmpty(SpecialAttackPrefix) ? $"{Name} uses " : SpecialAttackPrefix;
-            ExecuteAttack(prefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
+            ExecuteAttack(prefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType, SpecialDiceCount, SpecialDiceSides);
         }
 
         /// <summary>
@@ -217,10 +237,11 @@ namespace CET2007_GameProject
         /// </summary>
         public bool LastAttackMissed { get; private set; }
         public bool LastAttackCrit { get; private set; }
+        public int LastAttackRolledDamage { get; private set; }
 
-        private int CalculateHitChance(int baseDamage)
+        private int CalculateHitChance(int baseDamage, int extraCritDiceCount, int extraCritDiceSides)
         {
-            int roll = rng.Next(1, 101); // 1 through 100 inclusive
+            int roll = rng.Next(1, 101);
             LastAttackMissed = false;
             LastAttackCrit = false;
 
@@ -233,11 +254,37 @@ namespace CET2007_GameProject
             if (roll >= 94) // ~7% crit chance
             {
                 LastAttackCrit = true;
-                int critDamage = (int)Math.Round(baseDamage * CritMultiplier);
+                int extraDice = RollDice(extraCritDiceCount, extraCritDiceSides);
+                int critDamage = baseDamage + extraDice;
                 return critDamage < 1 ? 1 : critDamage;
             }
 
             return baseDamage < 1 ? 1 : baseDamage;
+        }
+
+        /// <summary>
+        /// Rolls a set of dice (e.g. 2d10 -> diceCount = 2, diceSides = 10) and returns the total.
+        /// </summary>
+        public int RollDice(int diceCount, int diceSides)
+        {
+            if (diceCount < 1 || diceSides < 1)
+            {
+                LastDiceRollText = "";
+                return 0;
+            }
+
+            int total = 0;
+            List<int> rolls = new List<int>();
+
+            for (int i = 0; i < diceCount; i++)
+            {
+                int roll = rng.Next(1, diceSides + 1);
+                rolls.Add(roll);
+                total += roll;
+            }
+
+            LastDiceRollText = "[" + string.Join(", ", rolls) + "]";
+            return total;
         }
 
         // === Progression Methods ===
@@ -389,9 +436,12 @@ namespace CET2007_GameProject
             string prepositionText,
             Character target,
             int damage,
-            string damageType)
+            string damageType,
+            int critDiceCount = 2,
+            int critDiceSides = 10)
         {
-            int rolledDamage = CalculateHitChance(damage);
+            int rolledDamage = CalculateHitChance(damage, critDiceCount, critDiceSides);
+            LastAttackRolledDamage = rolledDamage;
             ConsoleColor color = GetDamageColor(damageType);
 
             if (LastAttackMissed)
@@ -400,6 +450,12 @@ namespace CET2007_GameProject
                 WriteColored(abilityName, color);
                 Console.WriteLine($"{prepositionText} {target.Name}, but it MISSED! (0 damage)");
                 return;
+            }
+
+            // Print the dice roll breakdown before the attack summary line
+            if (!string.IsNullOrEmpty(LastDiceRollText))
+            {
+                Console.WriteLine($"Dice roll: {LastDiceRollText}");
             }
 
             string critTag = LastAttackCrit ? " CRITICAL HIT!" : "";

@@ -28,11 +28,26 @@ namespace CET2007_GameProject
                 // Updated battle loop condition to use IsAlive instead of Health > 0
                 while (player.IsAlive && enemy.IsAlive)
                 {
-                    int normalDamage = player.CalculateNormalDamage(enemy);
-                    int specialDamage = player.CalculateSpecialDamage(enemy);
+                    int normalMin = player.NormalDiceCount + player.NormalDiceBonus;
+                    int normalMax = (player.NormalDiceCount * player.NormalDiceSides) + player.NormalDiceBonus;
+                    string normalDice = $"{normalMin}-{normalMax}";
+
+                    int specialMin = player.SpecialDiceCount + player.SpecialDiceBonus;
+                    int specialMax = (player.SpecialDiceCount * player.SpecialDiceSides) + player.SpecialDiceBonus;
+                    string specialDice = $"{specialMin}-{specialMax}";
+
                     int healAmount = Math.Max(1, (int)Math.Round(player.MaxHealth * 0.20));
-                    string specialUses = player.IsSpecialOnCooldown ? $"(CD: {player.SpecialCooldownRemaining}t)" : "(Ready)";
-                    string defendStatus = player.IsDefending ? "(Active)" : "(Unlimited)";
+                    string specialUses = "(Ready)";
+                    if (player.IsSpecialOnCooldown)
+                    {
+                        specialUses = $"(CD: {player.SpecialCooldownRemaining}t)";
+                    }
+
+                    string defendStatus = "(Unlimited)";
+                    if (player.IsDefending)
+                    {
+                        defendStatus = "(Active)";
+                    }
 
                     Console.WriteLine("\n-----------------------------------------------------------------------");
                     Console.WriteLine(player);
@@ -40,8 +55,8 @@ namespace CET2007_GameProject
                     Console.WriteLine("-----------------------------------------------------------------------");
                     Console.WriteLine("Choose your action:");
 
-                    PrintActionRow(1, player.NormalAttackName, normalDamage, player.NormalDamageType, "(unlimited)");
-                    PrintActionRow(2, player.SpecialAttackName, specialDamage, player.SpecialDamageType, specialUses);
+                    PrintActionRow(1, player.NormalAttackName, normalDice, player.NormalDamageType, "(unlimited)");
+                    PrintActionRow(2, player.SpecialAttackName, specialDice, player.SpecialDamageType, specialUses);
                     PrintDefendRow(3, player.DefendAbilityName, player.DefendDamageType, defendStatus);
 
                     // Only displays if the character can heal
@@ -191,24 +206,22 @@ namespace CET2007_GameProject
             int hpBefore = player.Health;
             bool wasDefending = player.IsDefending;
             string damageType;
-            int incomingDamage;
 
             if (!enemy.IsSpecialOnCooldown)
             {
                 damageType = enemy.SpecialDamageType;
-                incomingDamage = enemy.CalculateSpecialDamage(player);
                 enemy.UseSpecialAttack(player);
             }
             else
             {
                 damageType = enemy.NormalDamageType;
-                incomingDamage = enemy.CalculateNormalDamage(player);
                 enemy.UseNormalAttack(player);
             }
 
+            int incomingDamage = enemy.LastAttackRolledDamage;
             int actualDamageTaken = hpBefore - player.Health;
 
-            if (wasDefending)
+            if (wasDefending && !enemy.LastAttackMissed)
             {
                 int reducedBy = Math.Max(0, incomingDamage - actualDamageTaken);
 
@@ -245,12 +258,12 @@ namespace CET2007_GameProject
         private static void PrintActionRow(
             int optionNumber,
             string abilityName,
-            int damage,
+            string damageText,
             string damageType,
             string usesText)
         {
             string namePadded = abilityName.PadRight(15);
-            string dmgText = $"{damage} dmg".PadRight(8);
+            string dmgText = damageText.PadRight(8);
             string typeText = $"[{damageType,-7}]";
             ConsoleColor color = Character.GetDamageColor(damageType);
 
