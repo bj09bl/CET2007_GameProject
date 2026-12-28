@@ -44,6 +44,12 @@ namespace CET2007_GameProject
         // Returns true as long as Health is above 0
         public bool IsAlive => Health > 0;
 
+        // Shared random generator for combat rolls (1-100)
+        private static readonly Random rng = new Random();
+
+        // Crit multiplier when an attack crits (e.g. 1.5x or 2.0x)
+        public double CritMultiplier { get; set; } = 1.5;
+
         // === Attack & Ability Metadata ===
         /// <summary>Gets or sets the name of the character's normal attack.</summary>
         public string NormalAttackName { get; set; } = "Normal Attack";
@@ -177,7 +183,7 @@ namespace CET2007_GameProject
         {
             int normalDamage = CalculateNormalDamage(target);
             string prefix = string.IsNullOrEmpty(NormalAttackPrefix) ? $"{Name} attacks with " : NormalAttackPrefix;
-            ApplyColorToAttack(prefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
+            ExecuteAttack(prefix, NormalAttackName, NormalAttackPreposition, target, normalDamage, NormalDamageType);
         }
 
         /// <summary>Calculates special ability damage against a target before casting.</summary>
@@ -202,7 +208,36 @@ namespace CET2007_GameProject
             SpecialCooldownRemaining = 3;
             int specialDamage = CalculateSpecialDamage(target);
             string prefix = string.IsNullOrEmpty(SpecialAttackPrefix) ? $"{Name} uses " : SpecialAttackPrefix;
-            ApplyColorToAttack(prefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
+            ExecuteAttack(prefix, SpecialAttackName, SpecialAttackPreposition, target, specialDamage, SpecialDamageType);
+        }
+
+        /// <summary>
+        /// Rolls for a 10% miss chance or 10% critical hit and returns the adjusted damage.
+        /// Sets isMiss and isCrit flags so the attack message can report the outcome clearly.
+        /// </summary>
+        public bool LastAttackMissed { get; private set; }
+        public bool LastAttackCrit { get; private set; }
+
+        private int CalculateHitChance(int baseDamage)
+        {
+            int roll = rng.Next(1, 101); // 1 through 100 inclusive
+            LastAttackMissed = false;
+            LastAttackCrit = false;
+
+            if (roll <= 7) // ~7% miss chance
+            {
+                LastAttackMissed = true;
+                return 0;
+            }
+
+            if (roll >= 94) // ~7% crit chance
+            {
+                LastAttackCrit = true;
+                int critDamage = (int)Math.Round(baseDamage * CritMultiplier);
+                return critDamage < 1 ? 1 : critDamage;
+            }
+
+            return baseDamage < 1 ? 1 : baseDamage;
         }
 
         // === Progression Methods ===
@@ -323,6 +358,8 @@ namespace CET2007_GameProject
                     return ConsoleColor.DarkYellow;
                 case "ice":
                     return ConsoleColor.Cyan;
+                case "lightning":
+                    return ConsoleColor.Blue;
                 case "slash":
                     return ConsoleColor.White;
                 case "pierce":
@@ -337,8 +374,6 @@ namespace CET2007_GameProject
                     return ConsoleColor.Green;
                 case "force":
                     return ConsoleColor.Magenta;
-                case "lightning":
-                    return ConsoleColor.Blue;
                 default:
                     return ConsoleColor.Gray;
             }
@@ -346,8 +381,9 @@ namespace CET2007_GameProject
 
         /// <summary>
         /// Prints a color-highlighted attack message and applies damage to the target.
+        /// Rolls hit/crit/miss outcome, prints a color-highlighted attack message, and applies damage if it hits.
         /// </summary>
-        public void ApplyColorToAttack(
+        public void ExecuteAttack(
             string prefixText,
             string abilityName,
             string prepositionText,
@@ -355,15 +391,26 @@ namespace CET2007_GameProject
             int damage,
             string damageType)
         {
+            int rolledDamage = CalculateHitChance(damage);
             ConsoleColor color = GetDamageColor(damageType);
+
+            if (LastAttackMissed)
+            {
+                Console.Write(prefixText);
+                WriteColored(abilityName, color);
+                Console.WriteLine($"{prepositionText} {target.Name}, but it MISSED! (0 damage)");
+                return;
+            }
+
+            string critTag = LastAttackCrit ? " CRITICAL HIT!" : "";
 
             Console.Write(prefixText);
             WriteColored(abilityName, color);
             Console.Write($"{prepositionText} {target.Name} for ");
-            WriteColored($"{damage} {damageType} damage", color);
-            Console.WriteLine("!");
+            WriteColored($"{rolledDamage} {damageType} damage", color);
+            Console.WriteLine($"!{critTag}");
 
-            target.TakeDamage(damage);
+            target.TakeDamage(rolledDamage);
         }
     }
 }
