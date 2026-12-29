@@ -30,15 +30,15 @@ namespace CET2007_GameProject
                 {
                     int normalMin = player.NormalDiceCount + player.NormalDiceBonus;
                     int normalMax = (player.NormalDiceCount * player.NormalDiceSides) + player.NormalDiceBonus;
-                    string normalDice = $"{normalMin}-{normalMax}";
+                    string normalDice = $"{normalMin}~{normalMax}";
 
                     int specialMin = player.SpecialDiceCount + player.SpecialDiceBonus;
                     int specialMax = (player.SpecialDiceCount * player.SpecialDiceSides) + player.SpecialDiceBonus;
-                    string specialDice = $"{specialMin}-{specialMax}";
+                    string specialDice = $"{specialMin}~{specialMax}";
 
                     int healMin = player.HealDiceCount + player.HealDiceBonus;
                     int healMax = (player.HealDiceCount * player.HealDiceSides) + player.HealDiceBonus;
-                    string healRangeText = $"{healMin}-{healMax}";
+                    string healRangeText = $"{healMin}~{healMax}";
 
                     string specialUses = "(Ready)";
                     if (player.IsSpecialOnCooldown)
@@ -46,11 +46,7 @@ namespace CET2007_GameProject
                         specialUses = $"(CD: {player.SpecialCooldownRemaining}t)";
                     }
 
-                    string defendStatus = "(Unlimited)";
-                    if (player.IsDefending)
-                    {
-                        defendStatus = "(Active)";
-                    }
+                    string defendStatus = player.IsDefending ? "(Active)" : "(Unlimited)";
 
                     Console.WriteLine("\n-----------------------------------------------------------------------");
                     Console.WriteLine(player);
@@ -102,8 +98,8 @@ namespace CET2007_GameProject
                             player.IsDefending = true;
                             Console.Write($"{player.Name} prepares ");
                             Character.WriteColored(player.DefendAbilityName, Character.GetDamageColor(player.DefendDamageType));
-                            Console.WriteLine(", reducing incoming damage from the next attack by 75%!");
-                            Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% incoming damage reduction)");
+                            Console.WriteLine(" (75% chance to block all damage; 50% block if it fails)!");
+                            Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% full block / 50% block on fail)");
                             break;
 
                         // Checks if player can heal when "4" is pressed
@@ -188,11 +184,11 @@ namespace CET2007_GameProject
         private static void ResetBattleState(Character player, Character enemy)
         {
             player.ResetSpecialAbility();
-            player.IsDefending = false;
+            player.ResetDefendCooldown();
             player.ResetHeal();
 
             enemy.ResetSpecialAbility();
-            enemy.IsDefending = false;
+            enemy.ResetDefendCooldown();
             enemy.Health = enemy.MaxHealth;
 
             Console.WriteLine($"\n=== BATTLE START ===");
@@ -207,7 +203,6 @@ namespace CET2007_GameProject
         {
             Console.WriteLine($"\n[Enemy Turn]");
             int hpBefore = player.Health;
-            bool wasDefending = player.IsDefending;
             string damageType;
 
             if (!enemy.IsSpecialOnCooldown)
@@ -221,24 +216,12 @@ namespace CET2007_GameProject
                 enemy.UseNormalAttack(player);
             }
 
-            int incomingDamage = enemy.LastAttackRolledDamage;
             int actualDamageTaken = hpBefore - player.Health;
+            string outcomeNote = string.IsNullOrEmpty(player.LastDefendOutcome)
+                ? ""
+                : $" [{player.LastDefendOutcome}]";
 
-            if (wasDefending && !enemy.LastAttackMissed)
-            {
-                int reducedBy = Math.Max(0, incomingDamage - actualDamageTaken);
-
-                Console.Write($"{player.Name}'s ");
-                Character.WriteColored(player.DefendAbilityName, Character.GetDamageColor(player.DefendDamageType));
-                Console.Write($" reduced the damage by {reducedBy} for ");
-                Character.WriteColored($"{actualDamageTaken} {damageType} damage", Character.GetDamageColor(damageType));
-                Console.WriteLine(" instead!");
-                Logger.GetInstance().Log($"{player.DefendAbilityName} reduced incoming damage by {reducedBy} (took {actualDamageTaken} {damageType} damage, Player HP: {player.Health})");
-            }
-            else
-            {
-                Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} {damageType} damage, Player HP: {player.Health})");
-            }
+            Logger.GetInstance().Log($"{enemy.Name} attacked {player.Name} (took {actualDamageTaken} {damageType} damage{outcomeNote}, Player HP: {player.Health})");
         }
 
         /// <summary>
@@ -246,7 +229,7 @@ namespace CET2007_GameProject
         /// </summary>
         private static void HandleVictoryRewards(Character player, Character enemy)
         {
-            int xpReward = enemy.MaxHealth; // xp reward is equal to the enemy's max health
+            int xpReward = enemy.Level * 25; // Lv.1 = 25 XP, Lv.3 = 75 XP, Lv.5 = 125 XP, Lv.7 = 175 XP
             player.GainExperience(xpReward);
             Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
 
@@ -256,7 +239,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Prints a color-coded attack option row in the battle action menu based on damage type. 
+        /// Prints a color-coded attack option row in the battle action menu based on damage type.
         /// </summary>
         private static void PrintActionRow(
             int optionNumber,
@@ -266,14 +249,14 @@ namespace CET2007_GameProject
             string usesText)
         {
             string namePadded = abilityName.PadRight(15);
-            string dmgText = damageText.PadRight(8);
+            string dmgText = damageText.PadRight(9);
             string typeText = $"[{damageType,-7}]";
             ConsoleColor color = Character.GetDamageColor(damageType);
 
             Console.Write($"{optionNumber}) ");
             Character.WriteColored(namePadded, color);
             Console.Write(" | ");
-            Character.WriteColored(dmgText, ConsoleColor.Red);
+            Character.WriteColored(dmgText, color);
             Console.Write(" | ");
             Character.WriteColored(typeText, color);
             Console.WriteLine($" | {usesText}");
@@ -289,7 +272,7 @@ namespace CET2007_GameProject
             string statusText)
         {
             string namePadded = abilityName.PadRight(15);
-            string guardText = "-75% dmg".PadRight(8);
+            string guardText = "75% block".PadRight(9);
             string tagText = $"[{"guard",-7}]";
             ConsoleColor abilityColor = Character.GetDamageColor(defendDamageType);
 
@@ -312,7 +295,7 @@ namespace CET2007_GameProject
             string usesText)
         {
             string namePadded = abilityName.PadRight(15);
-            string healPadded = healText.PadRight(8);
+            string healPadded = healText.PadRight(9);
             string tagText = $"[{"heal",-7}]";
 
             Console.Write($"{optionNumber}) ");

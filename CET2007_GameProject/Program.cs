@@ -56,8 +56,13 @@ namespace CET2007_GameProject
                             for (int i = 0; i < gameManager.HeroRoster.Count; i++)
                             {
                                 Character hero = gameManager.HeroRoster[i];
-                                string statusTag = hero.IsAlive ? "" : " [DEAD]";
-                                Console.WriteLine($"{i + 1}) {hero.Name,-16} (Lv.{hero.Level}){statusTag}");
+                                Console.Write($"{i + 1}) {hero.Name,-16} (Lv.{hero.Level})");
+                                if (!hero.IsAlive)
+                                {
+                                    Console.Write(" ");
+                                    Character.WriteColored("[DEAD]", ConsoleColor.Red);
+                                }
+                                Console.WriteLine();
                             }
                             Console.Write("Enter hero number: ");
 
@@ -75,7 +80,9 @@ namespace CET2007_GameProject
 
                             if (!selectedHero.IsAlive || selectedHero.Health <= 0)
                             {
-                                Console.WriteLine($"\n{selectedHero.Name} has 0 HP and is [DEAD]—cannot enter battle.");
+                                Console.Write($"\n{selectedHero.Name} has 0 HP and is ");
+                                Character.WriteColored("[DEAD]", ConsoleColor.Red);
+                                Console.WriteLine("—cannot enter battle.");
                                 Console.WriteLine("Press any key to return to menu...");
                                 Console.ReadKey();
                                 break;

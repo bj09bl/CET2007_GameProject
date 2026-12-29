@@ -28,6 +28,12 @@ namespace CET2007_GameProject
         // Gets or sets the experience points required to reach the next level
         public int ExperienceToNextLevel { get; set; } = 75;
 
+        // Controls how much max health increases per level-up (default 5)
+        private const int HealthIncrement = 5;
+
+        // Controls how much the XP threshold increases per level-up (default 10)
+        private const int XpThresholdIncrement = 10;
+
         // Controls whether XP progress is shown when formatting this character
         public bool ShowExperience { get; set; } = true;
 
@@ -35,11 +41,26 @@ namespace CET2007_GameProject
         public string Description { get; set; } = string.Empty;
 
         // === Battle State & Cooldowns ===
+        // Cooldown length in turns when the special ability is used (defaults to 3)
+        public int SpecialCooldownDuration { get; set; } = 3;
+
         // Tracks remaining turns before the special ability can be used again (0 = ready)
         public int SpecialCooldownRemaining { get; private set; } = 0;
 
         // Helper so menus and battle checks stay readable
         public bool IsSpecialOnCooldown => SpecialCooldownRemaining > 0;
+
+        // Cooldown length in turns for the defensive action (0 = no cooldown)
+        public int DefendCooldownDuration { get; set; } = 0;
+
+        // Tracks remaining turns before the defensive action can be used again (0 = ready)
+        public int DefendCooldownRemaining { get; private set; } = 0;
+
+        // Helper so menus and battle checks stay readable
+        public bool IsDefendOnCooldown => DefendCooldownRemaining > 0;
+
+        // Tracks outcome of the most recent defended hit ("SUCCESS", "FAIL", or empty)
+        public string LastDefendOutcome { get; private set; } = string.Empty;
 
         // Returns true as long as Health is above 0
         public bool IsAlive => Health > 0;
@@ -122,18 +143,53 @@ namespace CET2007_GameProject
             }
         }
 
+        public void ResetDefendCooldown()
+        {
+            DefendCooldownRemaining = 0;
+            IsDefending = false;
+            LastDefendOutcome = string.Empty;
+        }
+
+        public void StartDefendCooldown()
+        {
+            if (DefendCooldownDuration > 0)
+            {
+                DefendCooldownRemaining = DefendCooldownDuration;
+            }
+        }
+
+        public void TickDefendCooldown()
+        {
+            if (DefendCooldownRemaining > 0)
+            {
+                DefendCooldownRemaining--;
+            }
+        }
+
         /// <summary>
         /// Applies final calculated damage to the character.
         /// </summary>
         public void TakeDamage(int damage)
         {
+            LastDefendOutcome = string.Empty;
+
             if (damage < 1) damage = 1; // Minimum 1 damage
 
             if (IsDefending)
             {
-                // 75% damage reduction -> 25% damage taken (minimum 1)
-                damage = Math.Max(1, (int)Math.Round(damage * 0.25));
                 IsDefending = false;
+                int roll = rng.Next(1, 101);
+
+                if (roll <= 75) // 75% chance to block everything
+                {
+                    LastDefendOutcome = "SUCCESS";
+                    return;
+                }
+                else // 25% chance to fail -> only blocks 50% (takes 50% damage)
+                {
+                    LastDefendOutcome = "FAIL";
+                    damage = Math.Max(1, (int)Math.Round(damage * 0.5, MidpointRounding.AwayFromZero));
+                }
             }
 
             Health -= damage;
@@ -143,7 +199,8 @@ namespace CET2007_GameProject
         // === Healing Methods ===
         public int CalculateHealAmount()
         {
-            int rolled = RollDice(HealDiceCount, HealDiceSides) + HealDiceBonus;
+            int levelBonus = (Level - 1) * 4; // +0 at Lv.1, +8 at Lv.3, +16 at Lv.5, +24 at Lv.7
+            int rolled = RollDice(HealDiceCount, HealDiceSides) + HealDiceBonus + levelBonus;
             return rolled < 1 ? 1 : rolled;
         }
 
@@ -196,8 +253,7 @@ namespace CET2007_GameProject
         public int CalculateNormalDamage(Character target)
         {
             int rolledDice = RollDice(NormalDiceCount, NormalDiceSides) + NormalDiceBonus;
-            int statBonus = AttackPower / 4;
-            int rawDamage = rolledDice + statBonus;
+            int rawDamage = rolledDice + AttackPower;
             int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
@@ -214,8 +270,7 @@ namespace CET2007_GameProject
         public int CalculateSpecialDamage(Character target)
         {
             int rolledDice = RollDice(SpecialDiceCount, SpecialDiceSides) + SpecialDiceBonus;
-            int statBonus = AttackPower / 4;
-            int rawDamage = rolledDice + statBonus;
+            int rawDamage = rolledDice + AttackPower;
             int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
@@ -231,7 +286,7 @@ namespace CET2007_GameProject
                 return;
             }
 
-            SpecialCooldownRemaining = 3;
+            SpecialCooldownRemaining = SpecialCooldownDuration;
             int specialDamage = CalculateSpecialDamage(target);
             string verb = string.IsNullOrEmpty(SpecialActionVerb) ? "uses" : SpecialActionVerb;
             ExecuteAttack(Name, verb, SpecialAttackName, target, specialDamage, SpecialDamageType, SpecialDiceCount, SpecialDiceSides);
@@ -242,12 +297,14 @@ namespace CET2007_GameProject
         public bool LastAttackCrit { get; private set; }
         public int LastAttackRolledDamage { get; private set; }
         public string LastDiceRollText { get; private set; } = string.Empty;
+        public string LastCritDiceRollText { get; private set; } = string.Empty;
 
         private int CalculateHitChance(int baseDamage, int extraCritDiceCount, int extraCritDiceSides)
         {
-            int roll = rng.Next(1, 101); // 1 through 100 inclusive
+            int roll = rng.Next(1, 101);
             LastAttackMissed = false;
             LastAttackCrit = false;
+            LastCritDiceRollText = string.Empty;
 
             if (roll <= 7) // ~7% miss chance
             {
@@ -258,7 +315,11 @@ namespace CET2007_GameProject
             if (roll >= 94) // ~7% crit chance
             {
                 LastAttackCrit = true;
+                string baseRollText = LastDiceRollText;
                 int extraDice = RollDice(extraCritDiceCount, extraCritDiceSides);
+                LastCritDiceRollText = LastDiceRollText;
+                LastDiceRollText = baseRollText;
+
                 int critDamage = baseDamage + extraDice;
                 return critDamage < 1 ? 1 : critDamage;
             }
@@ -310,18 +371,16 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Increases the character's level, permanently boosts stats, restores health, and raises the next XP threshold.
+        /// Increases the character's level, boosts max health, restores health, and raises the next XP threshold.
         /// </summary>
         public void LevelUp()
         {
             Level++;
-            MaxHealth += 10;
+            MaxHealth += HealthIncrement;
             Health = MaxHealth;
-            AttackPower += 2;
-            DefencePower += 1;
-            ExperienceToNextLevel += 10;
+            ExperienceToNextLevel += XpThresholdIncrement;
 
-            Console.WriteLine($"*** {Name} reached Level {Level}! (+10 Max HP, +2 ATK, +1 DEF) ***");
+            Console.WriteLine($"*** {Name} reached Level {Level}! (+{HealthIncrement} Max HP) ***");
         }
 
         // === Display & Formatting Methods ===
@@ -345,7 +404,7 @@ namespace CET2007_GameProject
         public string GetRosterDetails()
         {
             string xpText = ShowExperience ? $" | XP: {Experience,3}/{ExperienceToNextLevel,-3}" : "";
-            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAttackName} (1/battle)";
+            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAttackName} ({SpecialCooldownDuration}t CD)";
 
             if (CanHeal)
             {
@@ -375,7 +434,7 @@ namespace CET2007_GameProject
             }
 
             Console.WriteLine($" Normal Attack:  {NormalAttackName} ({NormalDamageType})");
-            Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, 3-turn CD)");
+            Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, {SpecialCooldownDuration}-turn CD)");
 
             if (CanHeal)
             {
@@ -403,7 +462,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static ConsoleColor GetDamageColor(string damageType)
         {
-            switch (damageType.ToLower())
+            switch (damageType?.ToLower())
             {
                 case "fire":
                     return ConsoleColor.DarkYellow;
@@ -448,11 +507,15 @@ namespace CET2007_GameProject
             LastAttackRolledDamage = rolledDamage;
             ConsoleColor color = GetDamageColor(damageType);
 
-            Console.WriteLine($"{attackerName} {actionVerb} {abilityName}.");
+            Console.Write($"{attackerName} {actionVerb} ");
+            WriteColored(abilityName, color);
+            Console.WriteLine(".");
 
             if (LastAttackMissed)
             {
-                Console.WriteLine($"{attackerName}'s {abilityName} missed {target.Name}. (CRITICAL MISS!)");
+                Console.Write($"{attackerName}'s {abilityName} missed {target.Name}. ");
+                WriteColored("[CRITICAL MISS!]", ConsoleColor.Red);
+                Console.WriteLine();
                 return;
             }
 
@@ -461,13 +524,45 @@ namespace CET2007_GameProject
                 Console.WriteLine($"Dice roll: {LastDiceRollText}");
             }
 
-            string critTag = LastAttackCrit ? " (CRITICAL HIT!)" : "";
-
-            Console.Write($"{target.Name} was hit for ");
-            WriteColored($"{rolledDamage} {damageType} damage", color);
-            Console.WriteLine($".{critTag}");
+            if (LastAttackCrit && !string.IsNullOrEmpty(LastCritDiceRollText))
+            {
+                Console.WriteLine($"Crit dice: {LastCritDiceRollText}");
+            }
 
             target.TakeDamage(rolledDamage);
+
+            int effectiveDamage = rolledDamage;
+            if (target.LastDefendOutcome == "SUCCESS")
+            {
+                effectiveDamage = 0;
+            }
+            else if (target.LastDefendOutcome == "FAIL")
+            {
+                effectiveDamage = Math.Max(1, (int)Math.Round(rolledDamage * 0.5, MidpointRounding.AwayFromZero));
+            }
+
+            Console.Write($"{target.Name} was hit for ");
+            WriteColored($"{effectiveDamage} {damageType} damage", color);
+            Console.Write(".");
+
+            if (LastAttackCrit)
+            {
+                Console.Write(" ");
+                WriteColored("(CRITICAL HIT!)", ConsoleColor.Green);
+            }
+
+            if (target.LastDefendOutcome == "SUCCESS")
+            {
+                Console.Write(" ");
+                WriteColored("[SUCCESS!]", ConsoleColor.Green);
+            }
+            else if (target.LastDefendOutcome == "FAIL")
+            {
+                Console.Write(" ");
+                WriteColored("[FAIL!]", ConsoleColor.Red);
+            }
+
+            Console.WriteLine();
         }
     }
 }

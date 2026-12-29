@@ -58,7 +58,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreatePaladin(int id, string name)
         {
-            return new Character(id, name, health: 60, attackPower: 13, defencePower: 8)
+            return new Character(id, name, health: 65, attackPower: 3, defencePower: 5)
             {
                 Description = "A Paladin character with high defense and health.",
                 DefendAbilityName = "Shield Block",
@@ -76,7 +76,8 @@ namespace CET2007_GameProject
                 SpecialAttackName = "Divine Smite",
                 SpecialActionVerb = "uses",
                 SpecialDiceCount = 4,
-                SpecialDiceSides = 8
+                SpecialDiceSides = 8,
+                SpecialCooldownDuration = 3
             };
         }
 
@@ -85,7 +86,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateRogue(int id, string name)
         {
-            return new Character(id, name, health: 55, attackPower: 15, defencePower: 6)
+            return new Character(id, name, health: 55, attackPower: 4, defencePower: 4)
             {
                 Description = "A Rogue character with high attack power and low defence power.",
                 DefendAbilityName = "Parry",
@@ -98,8 +99,9 @@ namespace CET2007_GameProject
                 SpecialDamageType = "poison",
                 SpecialAttackName = "Sneak attack",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 5,
-                SpecialDiceSides = 6
+                SpecialDiceCount = 6,
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 3
             };
         }
 
@@ -108,7 +110,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateWizard(int id, string name)
         {
-            return new Character(id, name, health: 50, attackPower: 17, defencePower: 4)
+            return new Character(id, name, health: 45, attackPower: 5, defencePower: 3)
             {
                 Description = "A Wizard character with low health but powerful damage-dealing spells.",
                 DefendAbilityName = "Mage Armor",
@@ -126,8 +128,9 @@ namespace CET2007_GameProject
                 SpecialDamageType = "fire",
                 SpecialAttackName = "Fireball",
                 SpecialActionVerb = "casts",
-                SpecialDiceCount = 4,
-                SpecialDiceSides = 10
+                SpecialDiceCount = 8,
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 4
             };
         }
 
@@ -138,7 +141,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateWolf(int id, string name = "Scrawny Wolf")
         {
-            return new Character(id, name, health: 50, attackPower: 13, defencePower: 4)
+            return new Character(id, name, health: 34, attackPower: 2, defencePower: 2)
             {
                 Level = 1,
                 Description = "Level 1 beast enemy with agile claw and bite attacks.",
@@ -146,13 +149,15 @@ namespace CET2007_GameProject
                 NormalDamageType = "slash",
                 NormalAttackName = "Savage Attack",
                 NormalActionVerb = "uses",
-                NormalDiceCount = 2,
-                NormalDiceSides = 8,
+                NormalDiceCount = 1,
+                NormalDiceSides = 10,
+                NormalDiceBonus = 1, // 1d10 + 1
                 SpecialDamageType = "necrotic",
                 SpecialAttackName = "Feral Bite",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 3,
-                SpecialDiceSides = 6
+                SpecialDiceCount = 2,
+                SpecialDiceSides = 8,
+                SpecialCooldownDuration = 2
             };
         }
 
@@ -161,7 +166,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateGoblin(int id, string name = "Goblin Scout")
         {
-            return new Character(id, name, health: 55, attackPower: 14, defencePower: 5)
+            return new Character(id, name, health: 38, attackPower: 3, defencePower: 2)
             {
                 Level = 1,
                 Description = "Level 1 starter enemy with low defense and moderate attack power.",
@@ -170,12 +175,15 @@ namespace CET2007_GameProject
                 NormalAttackName = "Frenzied Attack",
                 NormalActionVerb = "uses",
                 NormalDiceCount = 2,
-                NormalDiceSides = 8,
+                NormalDiceSides = 6,
+                NormalDiceBonus = 2, // 2d6 + 2
                 SpecialDamageType = "poison",
                 SpecialAttackName = "Acid Arrow",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 3,
-                SpecialDiceSides = 6
+                SpecialDiceCount = 2,
+                SpecialDiceSides = 8,
+                SpecialDiceBonus = 2, // 2d8 + 2
+                SpecialCooldownDuration = 2
             };
         }
 
@@ -184,7 +192,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateSpider(int id, string name = "Cave Spider")
         {
-            return new Character(id, name, health: 60, attackPower: 15, defencePower: 6)
+            return new Character(id, name, health: 42, attackPower: 3, defencePower: 3)
             {
                 Level = 1,
                 Description = "Level 1 venomous arachnid enemy with poison-based attacks.",
@@ -199,7 +207,8 @@ namespace CET2007_GameProject
                 SpecialAttackName = "Poison Spit",
                 SpecialActionVerb = "uses",
                 SpecialDiceCount = 3,
-                SpecialDiceSides = 6
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 3
             };
         }
 
@@ -210,7 +219,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateSkeleton(int id, string name = "Skeleton Warrior")
         {
-            return new Character(id, name, health: 85, attackPower: 16, defencePower: 7)
+            return new Character(id, name, health: 54, attackPower: 3, defencePower: 3)
             {
                 Level = 3,
                 Description = "Level 3 mid-tier enemy with tougher armor and stronger attacks than the Goblin.",
@@ -219,12 +228,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Bone Slash",
                 NormalActionVerb = "uses",
                 NormalDiceCount = 2,
-                NormalDiceSides = 10,
+                NormalDiceSides = 8,
+                NormalDiceBonus = 2, // 2d8 + 2
                 SpecialDamageType = "necrotic",
                 SpecialAttackName = "Shadow Strike",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 4,
-                SpecialDiceSides = 8
+                SpecialDiceCount = 3,
+                SpecialDiceSides = 8,
+                SpecialCooldownDuration = 3
             };
         }
 
@@ -233,7 +244,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateOrc(int id, string name = "Orc Brute")
         {
-            return new Character(id, name, health: 90, attackPower: 17, defencePower: 8)
+            return new Character(id, name, health: 60, attackPower: 4, defencePower: 4)
             {
                 Level = 3,
                 Description = "Level 3 heavy blunt bruiser with crushing melee strikes.",
@@ -242,12 +253,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Club Smash",
                 NormalActionVerb = "uses",
                 NormalDiceCount = 2,
-                NormalDiceSides = 10,
+                NormalDiceSides = 8,
+                NormalDiceBonus = 3, // 2d8 + 3
                 SpecialDamageType = "blunt",
                 SpecialAttackName = "Crushing Blow",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 4,
-                SpecialDiceSides = 8
+                SpecialDiceCount = 3,
+                SpecialDiceSides = 8,
+                SpecialCooldownDuration = 3
             };
         }
 
@@ -256,7 +269,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateGolem(int id, string name = "Ice Golem")
         {
-            return new Character(id, name, health: 95, attackPower: 18, defencePower: 9)
+            return new Character(id, name, health: 64, attackPower: 4, defencePower: 5)
             {
                 Level = 3,
                 Description = "Level 3 construct enemy wielding frost and ice attacks.",
@@ -265,12 +278,14 @@ namespace CET2007_GameProject
                 NormalAttackName = "Frost Fist",
                 NormalActionVerb = "uses",
                 NormalDiceCount = 2,
-                NormalDiceSides = 10,
+                NormalDiceSides = 8,
+                NormalDiceBonus = 3, // 2d8 + 3
                 SpecialDamageType = "ice",
                 SpecialAttackName = "Ice Storm",
                 SpecialActionVerb = "uses",
                 SpecialDiceCount = 4,
-                SpecialDiceSides = 8
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 4
             };
         }
 
@@ -281,7 +296,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateLich(int id, string name = "Undead Sorceror")
         {
-            return new Character(id, name, health: 120, attackPower: 19, defencePower: 10)
+            return new Character(id, name, health: 78, attackPower: 5, defencePower: 3)
             {
                 Level = 5,
                 Description = "Level 5 spellcaster enemy combining necrotic and lightning attacks.",
@@ -289,14 +304,15 @@ namespace CET2007_GameProject
                 NormalDamageType = "necrotic",
                 NormalAttackName = "Ray of Sickness",
                 NormalActionVerb = "casts",
-                NormalDiceCount = 3,
-                NormalDiceSides = 6,
-                NormalDiceBonus = 2, // 3d6 + 2
+                NormalDiceCount = 2,
+                NormalDiceSides = 8,
+                NormalDiceBonus = 3, // 2d8 + 3
                 SpecialDamageType = "lightning",
                 SpecialAttackName = "Lightning Bolt",
                 SpecialActionVerb = "casts",
-                SpecialDiceCount = 5,
-                SpecialDiceSides = 8
+                SpecialDiceCount = 8,
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 4
             };
         }
 
@@ -305,7 +321,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateGiant(int id, string name = "Hill Giant")
         {
-            return new Character(id, name, health: 125, attackPower: 20, defencePower: 11)
+            return new Character(id, name, health: 84, attackPower: 5, defencePower: 4)
             {
                 Level = 5,
                 Description = "Level 5 giant enemy using blunt stomps and piercing charges.",
@@ -313,13 +329,15 @@ namespace CET2007_GameProject
                 NormalDamageType = "blunt",
                 NormalAttackName = "Earthquake Stomp",
                 NormalActionVerb = "uses",
-                NormalDiceCount = 3,
-                NormalDiceSides = 8,
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
+                NormalDiceBonus = 2, // 2d10 + 2
                 SpecialDamageType = "pierce",
                 SpecialAttackName = "Reckless Charge",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 5,
-                SpecialDiceSides = 8
+                SpecialDiceCount = 4,
+                SpecialDiceSides = 8,
+                SpecialCooldownDuration = 4
             };
         }
 
@@ -328,7 +346,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateDemon(int id, string name = "Demon Knight")
         {
-            return new Character(id, name, health: 130, attackPower: 21, defencePower: 12)
+            return new Character(id, name, health: 88, attackPower: 5, defencePower: 4)
             {
                 Level = 5,
                 Description = "Level 5 fiendish knight wielding fire and radiant abilities.",
@@ -336,13 +354,15 @@ namespace CET2007_GameProject
                 NormalDamageType = "fire",
                 NormalAttackName = "Flame Blade",
                 NormalActionVerb = "uses",
-                NormalDiceCount = 3,
-                NormalDiceSides = 8,
+                NormalDiceCount = 2,
+                NormalDiceSides = 10,
+                NormalDiceBonus = 3, // 2d10 + 3
                 SpecialDamageType = "radiant",
                 SpecialAttackName = "Sun Beam",
                 SpecialActionVerb = "casts",
                 SpecialDiceCount = 5,
-                SpecialDiceSides = 8
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 5
             };
         }
 
@@ -353,7 +373,7 @@ namespace CET2007_GameProject
         /// </summary>
         public static Character CreateDragon(int id, string name = "Ancient Dragon")
         {
-            return new Character(id, name, health: 180, attackPower: 23, defencePower: 14)
+            return new Character(id, name, health: 145, attackPower: 5, defencePower: 4)
             {
                 Level = 7,
                 Description = "Level 7 boss enemy with high stats, blunt tail attacks, and fire breath.",
@@ -364,10 +384,11 @@ namespace CET2007_GameProject
                 NormalDiceCount = 3,
                 NormalDiceSides = 10,
                 SpecialDamageType = "fire",
-                SpecialAttackName = "Dragon Breath",
+                SpecialAttackName = "Fire Breath",
                 SpecialActionVerb = "uses",
-                SpecialDiceCount = 6,
-                SpecialDiceSides = 8
+                SpecialDiceCount = 14,
+                SpecialDiceSides = 6,
+                SpecialCooldownDuration = 6
             };
         }
     }
