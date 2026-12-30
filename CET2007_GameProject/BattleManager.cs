@@ -7,10 +7,13 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Handles turn-based 1v1 combat between a player hero and an enemy, including actions, cooldowns, logging, and victory rewards.
+    /// Handles turn-based 1v1 combat between a player hero and an enemy, including actions, cooldowns, gear effects, logging, and victory rewards.
     /// </summary>
     public class BattleManager
     {
+        private static readonly Random rng = new Random();
+        private static readonly ShopManager shopManager = new ShopManager();
+
         /// <summary>
         /// Starts the turn-based battle loop until victory, defeat, or exit.
         /// </summary>
@@ -25,9 +28,12 @@ namespace CET2007_GameProject
 
                 ResetBattleState(player, enemy);
 
-                // Updated battle loop condition to use IsAlive instead of Health > 0
+                // Battle loop uses IsAlive instead of Health > 0
                 while (player.IsAlive && enemy.IsAlive)
                 {
+                    // Per-turn passive healing from equipped gear (e.g. Mighty Ring / Majestic Ring)
+                    player.ApplyTurnStartGearHeal();
+
                     int normalMin = player.NormalDiceCount + player.NormalDiceBonus;
                     int normalMax = (player.NormalDiceCount * player.NormalDiceSides) + player.NormalDiceBonus;
                     string normalDice = $"{normalMin}~{normalMax}";
@@ -36,17 +42,18 @@ namespace CET2007_GameProject
                     int specialMax = (player.SpecialDiceCount * player.SpecialDiceSides) + player.SpecialDiceBonus;
                     string specialDice = $"{specialMin}~{specialMax}";
 
-                    int healMin = player.HealDiceCount + player.HealDiceBonus;
-                    int healMax = (player.HealDiceCount * player.HealDiceSides) + player.HealDiceBonus;
+                    int levelHealBonus = (player.Level - 1) * 4;
+                    int healMin = player.HealDiceCount + player.HealDiceBonus + levelHealBonus;
+                    int healMax = (player.HealDiceCount * player.HealDiceSides) + player.HealDiceBonus + levelHealBonus;
                     string healRangeText = $"{healMin}~{healMax}";
 
-                    string specialUses = "(Ready)";
+                    string specialUses = "[Ready]";
                     if (player.IsSpecialOnCooldown)
                     {
-                        specialUses = $"(CD: {player.SpecialCooldownRemaining}t)";
+                        specialUses = $"[CD: {player.SpecialCooldownRemaining}t]";
                     }
 
-                    string defendStatus = player.IsDefending ? "(Active)" : "(Unlimited)";
+                    string defendStatus = player.IsDefending ? "[Active]" : "[unlimited]";
 
                     Console.WriteLine("\n-----------------------------------------------------------------------");
                     Console.WriteLine(player);
@@ -54,14 +61,14 @@ namespace CET2007_GameProject
                     Console.WriteLine("-----------------------------------------------------------------------");
                     Console.WriteLine("Choose your action:");
 
-                    PrintActionRow(1, player.NormalAttackName, normalDice, player.NormalDamageType, "(unlimited)");
+                    PrintActionRow(1, player.NormalAttackName, normalDice, player.NormalDamageType, "[unlimited]");
                     PrintActionRow(2, player.SpecialAttackName, specialDice, player.SpecialDamageType, specialUses);
                     PrintDefendRow(3, player.DefendAbilityName, player.DefendDamageType, defendStatus);
 
                     // Only displays if the character can heal
                     if (player.CanHeal)
                     {
-                        string healUses = player.HealUsed ? "(0/1)" : "(1/1)";
+                        string healUses = player.HealUsed ? "[0/1]" : "[1/1]";
                         PrintHealRow(4, player.HealAbilityName, healRangeText, healUses);
                         Console.WriteLine("5) Quit Battle");
                     }
@@ -76,6 +83,8 @@ namespace CET2007_GameProject
                     Console.WriteLine();
 
                     Console.WriteLine("\n[Player Turn]");
+                    bool endedTurn = true;
+
                     switch (input)
                     {
                         case "1":
@@ -86,8 +95,11 @@ namespace CET2007_GameProject
                         case "2":
                             if (player.IsSpecialOnCooldown)
                             {
-                                Console.WriteLine($"{player.Name}'s {player.SpecialAttackName} is on cooldown ({player.SpecialCooldownRemaining} turn(s) left)! Choose another action.");
-                                continue;
+                                Console.Write($"{player.Name}'s {player.SpecialAttackName} is on cooldown ");
+                                Character.WriteColored($"[CD: {player.SpecialCooldownRemaining}t]", ConsoleColor.DarkYellow);
+                                Console.WriteLine("! Choose another action.");
+                                endedTurn = false;
+                                break;
                             }
 
                             player.UseSpecialAttack(enemy);
@@ -98,8 +110,8 @@ namespace CET2007_GameProject
                             player.IsDefending = true;
                             Console.Write($"{player.Name} prepares ");
                             Character.WriteColored(player.DefendAbilityName, Character.GetDamageColor(player.DefendDamageType));
-                            Console.WriteLine(" (75% chance to block all damage; 50% block if it fails)!");
-                            Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% full block / 50% block on fail)");
+                            Console.WriteLine(" (75% chance to block all damage; 50% shield if it fails)!");
+                            Logger.GetInstance().Log($"{player.Name} activated {player.DefendAbilityName} (75% full block / 50% shield on fail)");
                             break;
 
                         // Checks if player can heal when "4" is pressed
@@ -108,8 +120,11 @@ namespace CET2007_GameProject
                             {
                                 if (player.HealUsed)
                                 {
-                                    Console.WriteLine($"{player.Name} has already used {player.HealAbilityName} this battle! Choose another action.");
-                                    continue;
+                                    Console.Write($"{player.Name} has already used {player.HealAbilityName} this battle ");
+                                    Character.WriteColored("[0/1]", ConsoleColor.DarkGray);
+                                    Console.WriteLine("! Choose another action.");
+                                    endedTurn = false;
+                                    break;
                                 }
 
                                 int rolledHeal = player.CalculateHealAmount();
@@ -142,20 +157,29 @@ namespace CET2007_GameProject
                             break;
                     }
 
-                    // Updated check if enemy is defeated uses IsAlive instead of Health > 0
+                    if (!endedTurn)
+                    {
+                        continue;
+                    }
+
+                    // Check if enemy is defeated using IsAlive
                     if (!enemy.IsAlive)
                     {
-                        Console.WriteLine($"\nVictory! {enemy.Name} has been defeated!");
+                        Console.Write("\n");
+                        Character.WriteColored("[Victory]", ConsoleColor.Green);
+                        Console.WriteLine($" {enemy.Name} has been defeated!");
                         Logger.GetInstance().Log($"Victory! {player.Name} defeated {enemy.Name}");
                         break;
                     }
 
                     HandleEnemyTurn(player, enemy);
 
-                    // Updated check if player is defeated uses IsAlive instead of Health > 0
+                    // Check if player is defeated using IsAlive
                     if (!player.IsAlive)
                     {
-                        Console.WriteLine($"\nDefeat! {player.Name} has fallen in battle...");
+                        Console.Write("\n");
+                        Character.WriteColored("[Defeat]", ConsoleColor.Red);
+                        Console.WriteLine($" {player.Name} has fallen in battle...");
                         Logger.GetInstance().Log($"Defeat! {player.Name} was defeated by {enemy.Name}");
                         break;
                     }
@@ -165,7 +189,7 @@ namespace CET2007_GameProject
                     enemy.TickSpecialCooldown();
                 }
 
-                // Awards XP after the battle loop ends if the hero won
+                // Awards XP, Gold, and possible gear drop after the battle loop ends if the hero won
                 if (player.IsAlive && !enemy.IsAlive)
                 {
                     HandleVictoryRewards(player, enemy);
@@ -191,7 +215,7 @@ namespace CET2007_GameProject
             enemy.ResetDefendCooldown();
             enemy.Health = enemy.MaxHealth;
 
-            Console.WriteLine($"\n=== BATTLE START ===");
+            Console.WriteLine("\n=== BATTLE START ===");
             Console.WriteLine($"{player.Name} vs. {enemy.Name}!");
             Logger.GetInstance().Log($"Battle started: {player.Name} vs {enemy.Name}");
         }
@@ -201,7 +225,7 @@ namespace CET2007_GameProject
         /// </summary>
         private static void HandleEnemyTurn(Character player, Character enemy)
         {
-            Console.WriteLine($"\n[Enemy Turn]");
+            Console.WriteLine("\n[Enemy Turn]");
             int hpBefore = player.Health;
             string damageType;
 
@@ -225,17 +249,124 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Awards and logs XP, and restores the winning hero to full health after a victory.
+        /// Awards XP, Gold, and occasional gear drops after a victory.
         /// </summary>
         private static void HandleVictoryRewards(Character player, Character enemy)
         {
             int xpReward = enemy.Level * 25; // Lv.1 = 25 XP, Lv.3 = 75 XP, Lv.5 = 125 XP, Lv.7 = 175 XP
             player.GainExperience(xpReward);
-            Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP)");
 
-            // Restore HP after victory so the hero is ready for the next fight
-            player.Health = player.MaxHealth;
-            Console.WriteLine($"{player.Name} recovered to full health ({player.Health}/{player.MaxHealth} HP) after the victory.");
+            int goldReward = enemy.Level * 20;
+            player.Gold += goldReward;
+
+            Console.Write("Rewards: ");
+            Character.WriteColored($"[+{xpReward} XP]", ConsoleColor.Cyan);
+            Console.Write(" ");
+            Character.WriteColored($"[+{goldReward}g]", ConsoleColor.Yellow);
+            Console.WriteLine($" (Total Gold: {player.Gold}g)");
+
+            Logger.GetInstance().Log($"{player.Name} gained {xpReward} XP (Lv.{player.Level}, {player.Experience}/{player.ExperienceToNextLevel} XP) and {goldReward}g (Total Gold: {player.Gold}g)");
+
+            TryRollGearDrop(player, enemy);
+        }
+
+        /// <summary>
+        /// Rolls a chance for an enemy to drop gear matching its tier:
+        /// Lv.1 -> Common, Lv.3 -> Rare, Lv.5 -> Epic, Dragon -> Legendary.
+        /// Mythical gear is exclusive to the Item Shop.
+        /// </summary>
+        private static void TryRollGearDrop(Character player, Character enemy)
+        {
+            string targetRarity = GetDropRarityForEnemy(enemy);
+            if (string.IsNullOrEmpty(targetRarity))
+            {
+                return;
+            }
+
+            List<GearItem> catalog = shopManager.GetCatalog();
+            List<GearItem> eligiblePool = new List<GearItem>();
+
+            foreach (GearItem item in catalog)
+            {
+                if (string.Equals(item.Rarity, targetRarity, StringComparison.OrdinalIgnoreCase))
+                {
+                    eligiblePool.Add(item);
+                }
+            }
+
+            if (eligiblePool.Count == 0)
+            {
+                return;
+            }
+
+            bool isDragon = !string.IsNullOrEmpty(enemy.Name) &&
+                            enemy.Name.IndexOf("Dragon", StringComparison.OrdinalIgnoreCase) >= 0;
+            int dropChance = isDragon ? 50 : (enemy.Level >= 5 ? 35 : (enemy.Level >= 3 ? 25 : 20));
+            int roll = rng.Next(1, 101);
+
+            if (roll > dropChance)
+            {
+                return;
+            }
+
+            GearItem dropped = eligiblePool[rng.Next(eligiblePool.Count)];
+            ConsoleColor dropColor = dropped.GetRarityColor();
+
+            bool alreadyOwned = false;
+            foreach (GearItem owned in player.OwnedGear)
+            {
+                if (owned.Id == dropped.Id)
+                {
+                    alreadyOwned = true;
+                    break;
+                }
+            }
+
+            if (!alreadyOwned)
+            {
+                player.OwnedGear.Add(dropped);
+                Character.WriteColored("[GEAR DROP] ", dropColor);
+                Character.WriteColored($"[{dropped.Rarity}] {dropped.Name}", dropColor);
+                Console.WriteLine($" ({dropped.Slot} - {dropped.GetStatSummary()}) added to {player.Name}'s bag!");
+                Logger.GetInstance().Log($"{enemy.Name} dropped gear: {dropped.Name} for {player.Name}");
+            }
+            else
+            {
+                int bonusGold = Math.Max(10, dropped.Cost / 4);
+                player.Gold += bonusGold;
+                Console.Write("Duplicate drop (");
+                Character.WriteColored(dropped.Name, dropColor);
+                Console.Write(") converted into ");
+                Character.WriteColored($"[+{bonusGold}g]", ConsoleColor.Yellow);
+                Console.WriteLine($"! (Total Gold: {player.Gold}g)");
+                Logger.GetInstance().Log($"Duplicate drop {dropped.Name} converted into {bonusGold}g for {player.Name}");
+            }
+        }
+
+        private static string GetDropRarityForEnemy(Character enemy)
+        {
+            if (enemy == null)
+            {
+                return null;
+            }
+
+            if (!string.IsNullOrEmpty(enemy.Name) &&
+                enemy.Name.IndexOf("Dragon", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Legendary";
+            }
+
+            switch (enemy.Level)
+            {
+                case 1:
+                    return "Common";
+                case 3:
+                    return "Rare";
+                case 5:
+                    return "Epic";
+                default:
+                    return null;
+            }
         }
 
         /// <summary>
@@ -263,7 +394,7 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Prints a defend option row in the battle action menu with the ability name colored by defend damage type.
+        /// Prints a shield/defend option row in the battle action menu with the ability name colored by defend damage type.
         /// </summary>
         private static void PrintDefendRow(
             int optionNumber,
@@ -272,14 +403,14 @@ namespace CET2007_GameProject
             string statusText)
         {
             string namePadded = abilityName.PadRight(15);
-            string guardText = "75% block".PadRight(9);
-            string tagText = $"[{"guard",-7}]";
+            string shieldText = "75% block".PadRight(9);
+            string tagText = $"[{"shield",-7}]";
             ConsoleColor abilityColor = Character.GetDamageColor(defendDamageType);
 
             Console.Write($"{optionNumber}) ");
             Character.WriteColored(namePadded, abilityColor);
             Console.Write(" | ");
-            Character.WriteColored(guardText, ConsoleColor.Cyan);
+            Character.WriteColored(shieldText, ConsoleColor.Cyan);
             Console.Write(" | ");
             Character.WriteColored(tagText, ConsoleColor.Cyan);
             Console.WriteLine($" | {statusText}");

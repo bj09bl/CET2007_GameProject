@@ -48,12 +48,14 @@ namespace CET2007_GameProject
         }
 
         /// <summary>
-        /// Loads saved hero data from disk and applies matching stats and progression to the hero roster.
+        /// Loads saved hero data from disk and applies matching stats, gold, and gear to the hero roster.
         /// </summary>
         private void ApplySavedHeroProgress()
         {
             FileManager fileManager = new FileManager();
+            ShopManager shopManager = new ShopManager();
             List<CharacterSave> savedRoster = fileManager.LoadRoster();
+            List<GearItem> catalog = shopManager.GetCatalog();
 
             foreach (CharacterSave save in savedRoster)
             {
@@ -77,6 +79,14 @@ namespace CET2007_GameProject
                     matchedHero.Health = save.Health;
                     matchedHero.AttackPower = save.AttackPower;
                     matchedHero.DefencePower = save.DefencePower;
+
+                    matchedHero.ApplySavedGearState(
+                        save.Gold,
+                        save.OwnedGearIds,
+                        save.EquippedNecklaceId,
+                        save.EquippedBraceletId,
+                        save.EquippedRingId,
+                        catalog);
                 }
             }
         }

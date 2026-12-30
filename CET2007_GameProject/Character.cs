@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace CET2007_GameProject
 {
     /// <summary>
-    /// Represents a game character with core stats, handling damage calculation, abilities, progression, and formatting.
+    /// Represents a game character with core stats, handling damage calculation, abilities, progression, gear, and formatting.
     /// </summary>
     public class Character : IHealable
     {
@@ -18,6 +18,13 @@ namespace CET2007_GameProject
         public int MaxHealth { get; set; }
         public int AttackPower { get; set; }
         public int DefencePower { get; set; }
+
+        // === Currency & Gear ===
+        public int Gold { get; set; } = 0;
+        public List<GearItem> OwnedGear { get; set; } = new List<GearItem>();
+        public GearItem EquippedNecklace { get; private set; }
+        public GearItem EquippedBracelet { get; private set; }
+        public GearItem EquippedRing { get; private set; }
 
         // Gets or sets the character's current level
         public int Level { get; set; } = 1;
@@ -126,6 +133,144 @@ namespace CET2007_GameProject
             MaxHealth = health;
             AttackPower = attackPower;
             DefencePower = defencePower;
+        }
+
+        // === Gear Methods ===
+        public GearItem GetEquippedItem(string slot)
+        {
+            if (string.Equals(slot, "Necklace", StringComparison.OrdinalIgnoreCase))
+                return EquippedNecklace;
+
+            if (string.Equals(slot, "Bracelet", StringComparison.OrdinalIgnoreCase))
+                return EquippedBracelet;
+
+            if (string.Equals(slot, "Ring", StringComparison.OrdinalIgnoreCase))
+                return EquippedRing;
+
+            return null;
+        }
+
+        public void EquipGear(GearItem item)
+        {
+            if (item == null) return;
+
+            GearItem previous = GetEquippedItem(item.Slot);
+            if (previous != null)
+            {
+                RemoveGearStats(previous);
+            }
+
+            if (string.Equals(item.Slot, "Necklace", StringComparison.OrdinalIgnoreCase))
+            {
+                EquippedNecklace = item;
+            }
+            else if (string.Equals(item.Slot, "Bracelet", StringComparison.OrdinalIgnoreCase))
+            {
+                EquippedBracelet = item;
+            }
+            else if (string.Equals(item.Slot, "Ring", StringComparison.OrdinalIgnoreCase))
+            {
+                EquippedRing = item;
+            }
+
+            ApplyGearStats(item);
+        }
+
+        public void UnequipGear(string slot)
+        {
+            GearItem current = GetEquippedItem(slot);
+            if (current == null) return;
+
+            RemoveGearStats(current);
+
+            if (string.Equals(slot, "Necklace", StringComparison.OrdinalIgnoreCase))
+            {
+                EquippedNecklace = null;
+            }
+            else if (string.Equals(slot, "Bracelet", StringComparison.OrdinalIgnoreCase))
+            {
+                EquippedBracelet = null;
+            }
+            else if (string.Equals(slot, "Ring", StringComparison.OrdinalIgnoreCase))
+            {
+                EquippedRing = null;
+            }
+        }
+
+        private void ApplyGearStats(GearItem item)
+        {
+            if (item.BonusMaxHealth != 0)
+            {
+                MaxHealth = Math.Max(1, MaxHealth + item.BonusMaxHealth);
+                if (item.BonusMaxHealth > 0)
+                {
+                    Health += item.BonusMaxHealth;
+                }
+                if (Health > MaxHealth)
+                {
+                    Health = MaxHealth;
+                }
+            }
+
+            AttackPower += item.BonusAttackPower;
+            DefencePower += item.BonusDefencePower;
+
+            if (item.CooldownReduction > 0)
+            {
+                SpecialCooldownDuration = Math.Max(1, SpecialCooldownDuration - item.CooldownReduction);
+            }
+        }
+
+        private void RemoveGearStats(GearItem item)
+        {
+            if (item.BonusMaxHealth != 0)
+            {
+                MaxHealth = Math.Max(1, MaxHealth - item.BonusMaxHealth);
+                if (Health > MaxHealth)
+                {
+                    Health = MaxHealth;
+                }
+            }
+
+            AttackPower -= item.BonusAttackPower;
+            DefencePower -= item.BonusDefencePower;
+
+            if (item.CooldownReduction > 0)
+            {
+                SpecialCooldownDuration += item.CooldownReduction;
+            }
+        }
+
+        /// <summary>
+        /// Applies per-turn healing from equipped gear if alive and injured.
+        /// </summary>
+        public void ApplyTurnStartGearHeal()
+        {
+            if (!IsAlive || Health >= MaxHealth) return;
+
+            List<GearItem> equippedItems = new List<GearItem>();
+            if (EquippedNecklace != null) equippedItems.Add(EquippedNecklace);
+            if (EquippedBracelet != null) equippedItems.Add(EquippedBracelet);
+            if (EquippedRing != null) equippedItems.Add(EquippedRing);
+
+            foreach (GearItem item in equippedItems)
+            {
+                if (Health >= MaxHealth) break;
+
+                if (item.HealPerTurnDiceCount > 0 && item.HealPerTurnDiceSides > 0)
+                {
+                    int rolledHeal = RollDice(item.HealPerTurnDiceCount, item.HealPerTurnDiceSides) + item.HealPerTurnBonus;
+                    if (rolledHeal < 1) rolledHeal = 1;
+
+                    int actualHeal = Math.Min(rolledHeal, MaxHealth - Health);
+                    if (actualHeal > 0)
+                    {
+                        Health += actualHeal;
+                        WriteColored($"[{item.Name}] ", ConsoleColor.Cyan);
+                        Console.WriteLine($"{Name} regenerates {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+                    }
+                }
+            }
         }
 
         // === Cooldown & Damage Methods ===
@@ -237,7 +382,12 @@ namespace CET2007_GameProject
 
             int actualHeal = Math.Min(amount, MaxHealth - Health);
             Health += actualHeal;
-            Console.WriteLine($"{Name} uses {abilityName} and {HealVerbPhrase} {actualHeal} HP! (Current HP: {Health}/{MaxHealth})");
+
+            Console.Write($"{Name} uses ");
+            WriteColored(abilityName, ConsoleColor.Green);
+            Console.Write($" and {HealVerbPhrase} ");
+            WriteColored($"{actualHeal} HP", ConsoleColor.Green);
+            Console.WriteLine($"! (Current HP: {Health}/{MaxHealth})");
         }
 
         /// <summary>
@@ -258,12 +408,31 @@ namespace CET2007_GameProject
             return damage < 1 ? 1 : damage;
         }
 
+        /// <summary>Calculates max-dice critical normal attack damage against a target.</summary>
+        public int CalculateMaxNormalDamage(Character target)
+        {
+            int maxDiceTotal = (NormalDiceCount * NormalDiceSides) + NormalDiceBonus;
+            int rawDamage = maxDiceTotal + AttackPower;
+            int damage = rawDamage - target.DefencePower;
+            return damage < 1 ? 1 : damage;
+        }
+
         /// <summary>Executes a normal attack against a target character.</summary>
         public void UseNormalAttack(Character target)
         {
             int normalDamage = CalculateNormalDamage(target);
+            int maxCritDamage = CalculateMaxNormalDamage(target);
             string verb = string.IsNullOrEmpty(NormalActionVerb) ? "uses" : NormalActionVerb;
-            ExecuteAttack(Name, verb, NormalAttackName, target, normalDamage, NormalDamageType, NormalDiceCount, NormalDiceSides);
+            ExecuteAttack(
+                Name,
+                verb,
+                NormalAttackName,
+                target,
+                normalDamage,
+                NormalDamageType,
+                NormalDiceCount,
+                NormalDiceSides,
+                maxCritDamage);
         }
 
         /// <summary>Calculates special ability damage against a target before casting.</summary>
@@ -271,6 +440,15 @@ namespace CET2007_GameProject
         {
             int rolledDice = RollDice(SpecialDiceCount, SpecialDiceSides) + SpecialDiceBonus;
             int rawDamage = rolledDice + AttackPower;
+            int damage = rawDamage - target.DefencePower;
+            return damage < 1 ? 1 : damage;
+        }
+
+        /// <summary>Calculates max-dice critical special ability damage against a target.</summary>
+        public int CalculateMaxSpecialDamage(Character target)
+        {
+            int maxDiceTotal = (SpecialDiceCount * SpecialDiceSides) + SpecialDiceBonus;
+            int rawDamage = maxDiceTotal + AttackPower;
             int damage = rawDamage - target.DefencePower;
             return damage < 1 ? 1 : damage;
         }
@@ -288,8 +466,18 @@ namespace CET2007_GameProject
 
             SpecialCooldownRemaining = SpecialCooldownDuration;
             int specialDamage = CalculateSpecialDamage(target);
+            int maxCritDamage = CalculateMaxSpecialDamage(target);
             string verb = string.IsNullOrEmpty(SpecialActionVerb) ? "uses" : SpecialActionVerb;
-            ExecuteAttack(Name, verb, SpecialAttackName, target, specialDamage, SpecialDamageType, SpecialDiceCount, SpecialDiceSides);
+            ExecuteAttack(
+                Name,
+                verb,
+                SpecialAttackName,
+                target,
+                specialDamage,
+                SpecialDamageType,
+                SpecialDiceCount,
+                SpecialDiceSides,
+                maxCritDamage);
         }
 
         // Tracks outcome and roll breakdown from the most recent attack/roll
@@ -299,7 +487,27 @@ namespace CET2007_GameProject
         public string LastDiceRollText { get; private set; } = string.Empty;
         public string LastCritDiceRollText { get; private set; } = string.Empty;
 
-        private int CalculateHitChance(int baseDamage, int extraCritDiceCount, int extraCritDiceSides)
+        private string BuildMaxDiceRollText(int diceCount, int diceSides)
+        {
+            if (diceCount < 1 || diceSides < 1)
+            {
+                return string.Empty;
+            }
+
+            List<int> maxRolls = new List<int>();
+            for (int i = 0; i < diceCount; i++)
+            {
+                maxRolls.Add(diceSides);
+            }
+
+            return "[" + string.Join(", ", maxRolls) + "]";
+        }
+
+        private int CalculateHitChance(
+            int baseDamage,
+            int diceCount,
+            int diceSides,
+            int maxCritDamage)
         {
             int roll = rng.Next(1, 101);
             LastAttackMissed = false;
@@ -312,16 +520,11 @@ namespace CET2007_GameProject
                 return 0;
             }
 
-            if (roll >= 94) // ~7% crit chance
+            if (roll >= 94) // ~7% crit chance -> overrides dice to max values
             {
                 LastAttackCrit = true;
-                string baseRollText = LastDiceRollText;
-                int extraDice = RollDice(extraCritDiceCount, extraCritDiceSides);
-                LastCritDiceRollText = LastDiceRollText;
-                LastDiceRollText = baseRollText;
-
-                int critDamage = baseDamage + extraDice;
-                return critDamage < 1 ? 1 : critDamage;
+                LastCritDiceRollText = BuildMaxDiceRollText(diceCount, diceSides);
+                return maxCritDamage < 1 ? 1 : maxCritDamage;
             }
 
             return baseDamage < 1 ? 1 : baseDamage;
@@ -404,7 +607,7 @@ namespace CET2007_GameProject
         public string GetRosterDetails()
         {
             string xpText = ShowExperience ? $" | XP: {Experience,3}/{ExperienceToNextLevel,-3}" : "";
-            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Normal: {NormalAttackName,-14} | Special: {SpecialAttackName} ({SpecialCooldownDuration}t CD)";
+            string details = $"ID: {Id,-3} | Lv.{Level,-2} | {Name,-17}{xpText} | HP: {Health}/{MaxHealth,-4} | Atk: {AttackPower,-3} | Def: {DefencePower,-3} | Gold: {Gold}g | Normal: {NormalAttackName,-14} | Special: {SpecialAttackName} ({SpecialCooldownDuration}t CD)";
 
             if (CanHeal)
             {
@@ -414,11 +617,25 @@ namespace CET2007_GameProject
             return details;
         }
 
+        private void WriteEquippedSlotLine(string label, GearItem item)
+        {
+            Console.Write($" {label,-9} ");
+            if (item == null)
+            {
+                WriteColored("None", ConsoleColor.DarkGray);
+            }
+            else
+            {
+                WriteColored(item.Name, item.GetRarityColor());
+            }
+            Console.WriteLine();
+        }
+
         public void DisplayDetails()
         {
             Console.WriteLine();
             Console.WriteLine("--------------------------------------------------");
-            Console.WriteLine($" {Name}  |  ID: {Id}  |  Level {Level}");
+            Console.WriteLine($" {Name}  |  ID: {Id}  |  Level {Level}  |  Gold: {Gold}g");
             Console.WriteLine("--------------------------------------------------");
 
             if (Description != "")
@@ -432,6 +649,10 @@ namespace CET2007_GameProject
             {
                 Console.WriteLine($" XP:  {Experience,3}/{ExperienceToNextLevel,-3}");
             }
+
+            WriteEquippedSlotLine("Necklace:", EquippedNecklace);
+            WriteEquippedSlotLine("Bracelet:", EquippedBracelet);
+            WriteEquippedSlotLine("Ring:", EquippedRing);
 
             Console.WriteLine($" Normal Attack:  {NormalAttackName} ({NormalDamageType})");
             Console.WriteLine($" Special Attack: {SpecialAttackName} ({SpecialDamageType}, {SpecialCooldownDuration}-turn CD)");
@@ -500,10 +721,14 @@ namespace CET2007_GameProject
             Character target,
             int damage,
             string damageType,
-            int critDiceCount = 2,
-            int critDiceSides = 10)
+            int diceCount = 2,
+            int diceSides = 10,
+            int maxCritDamage = -1)
         {
-            int rolledDamage = CalculateHitChance(damage, critDiceCount, critDiceSides);
+            int fallbackMax = Math.Max(1, (diceCount * diceSides) + AttackPower - target.DefencePower);
+            int resolvedMaxCritDamage = maxCritDamage >= 0 ? maxCritDamage : fallbackMax;
+
+            int rolledDamage = CalculateHitChance(damage, diceCount, diceSides, resolvedMaxCritDamage);
             LastAttackRolledDamage = rolledDamage;
             ConsoleColor color = GetDamageColor(damageType);
 
@@ -526,7 +751,7 @@ namespace CET2007_GameProject
 
             if (LastAttackCrit && !string.IsNullOrEmpty(LastCritDiceRollText))
             {
-                Console.WriteLine($"Crit dice: {LastCritDiceRollText}");
+                Console.WriteLine($"Max crit dice: {LastCritDiceRollText}");
             }
 
             target.TakeDamage(rolledDamage);
@@ -563,6 +788,81 @@ namespace CET2007_GameProject
             }
 
             Console.WriteLine();
+        }
+
+        /// <summary>
+        /// Restores saved gold, owned gear, and equipped gear slots when loading from a save file
+        /// without double-applying already-saved MaxHealth/AttackPower/DefencePower bonuses.
+        /// </summary>
+        public void ApplySavedGearState(
+            int savedGold,
+            List<int> ownedGearIds,
+            int? equippedNecklaceId,
+            int? equippedBraceletId,
+            int? equippedRingId,
+            List<GearItem> catalog)
+        {
+            Gold = savedGold;
+            OwnedGear = new List<GearItem>();
+            EquippedNecklace = null;
+            EquippedBracelet = null;
+            EquippedRing = null;
+
+            if (ownedGearIds != null && catalog != null)
+            {
+                foreach (int id in ownedGearIds)
+                {
+                    GearItem match = catalog.Find(g => g.Id == id);
+                    if (match != null && !OwnedGear.Exists(g => g.Id == match.Id))
+                    {
+                        OwnedGear.Add(match);
+                    }
+                }
+            }
+
+            if (equippedNecklaceId.HasValue)
+            {
+                GearItem neck = OwnedGear.Find(g => g.Id == equippedNecklaceId.Value);
+                if (neck != null)
+                {
+                    EquippedNecklace = neck;
+                    if (neck.CooldownReduction > 0)
+                    {
+                        SpecialCooldownDuration = Math.Max(1, SpecialCooldownDuration - neck.CooldownReduction);
+                    }
+                }
+            }
+
+            if (equippedBraceletId.HasValue)
+            {
+                GearItem bracelet = OwnedGear.Find(g => g.Id == equippedBraceletId.Value);
+                if (bracelet != null)
+                {
+                    EquippedBracelet = bracelet;
+                    if (bracelet.CooldownReduction > 0)
+                    {
+                        SpecialCooldownDuration = Math.Max(1, SpecialCooldownDuration - bracelet.CooldownReduction);
+                    }
+                }
+            }
+
+            if (equippedRingId.HasValue)
+            {
+                GearItem ring = OwnedGear.Find(g => g.Id == equippedRingId.Value);
+                if (ring != null)
+                {
+                    EquippedRing = ring;
+                    if (ring.CooldownReduction > 0)
+                    {
+                        SpecialCooldownDuration = Math.Max(1, SpecialCooldownDuration - ring.CooldownReduction);
+                    }
+                }
+            }
+
+            if (Health > MaxHealth)
+            {
+                Health = MaxHealth;
+            }
         }
     }
 }

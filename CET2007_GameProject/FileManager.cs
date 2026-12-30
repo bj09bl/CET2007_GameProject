@@ -46,7 +46,14 @@ namespace CET2007_GameProject
                         Health = c.Health,
                         MaxHealth = c.MaxHealth,
                         AttackPower = c.AttackPower,
-                        DefencePower = c.DefencePower
+                        DefencePower = c.DefencePower,
+                        Gold = c.Gold,
+                        OwnedGearIds = c.OwnedGear != null
+                            ? c.OwnedGear.Select(g => g.Id).ToList()
+                            : new List<int>(),
+                        EquippedNecklaceId = c.EquippedNecklace != null ? (int?)c.EquippedNecklace.Id : null,
+                        EquippedBraceletId = c.EquippedBracelet != null ? (int?)c.EquippedBracelet.Id : null,
+                        EquippedRingId = c.EquippedRing != null ? (int?)c.EquippedRing.Id : null
                     };
 
                     saveList.Add(save);
@@ -64,6 +71,36 @@ namespace CET2007_GameProject
             catch (Exception ex)
             {
                 logger.Log($"Error saving roster: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Applies saved stats, gold, and gear back onto an existing character roster.
+        /// </summary>
+        public void ApplySavesToRoster(List<Character> roster, List<CharacterSave> saves, List<GearItem> catalog)
+        {
+            if (roster == null || saves == null) return;
+
+            foreach (CharacterSave save in saves)
+            {
+                Character hero = roster.Find(h => h.Id == save.Id) ?? roster.Find(h => h.Name == save.Name);
+                if (hero == null) continue;
+
+                hero.Level = save.Level;
+                hero.Experience = save.Experience;
+                hero.ExperienceToNextLevel = save.ExperienceToNextLevel;
+                hero.MaxHealth = save.MaxHealth;
+                hero.Health = save.Health;
+                hero.AttackPower = save.AttackPower;
+                hero.DefencePower = save.DefencePower;
+
+                hero.ApplySavedGearState(
+                    save.Gold,
+                    save.OwnedGearIds,
+                    save.EquippedNecklaceId,
+                    save.EquippedBraceletId,
+                    save.EquippedRingId,
+                    catalog);
             }
         }
 
